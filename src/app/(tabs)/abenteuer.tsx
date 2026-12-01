@@ -95,21 +95,6 @@ export default function Adventure() {
         </Card>
       ) : null}
 
-      <H2>Die Gefährten</H2>
-      <Grid cols={3} gap={10}>
-        {[
-          { img: IMG.lyra, name: 'Lyra', text: 'Neugierig, mutig, kreativ' },
-          { img: IMG.kael, name: 'Kael', text: 'Entschlossen und treu' },
-          { img: IMG.mentor, name: 'Ylva', text: 'Die Mentorin – deine weise Lehrerin' },
-        ].map((c) => (
-          <View key={c.name} style={s.char}>
-            <Image source={c.img} style={{ width: '100%', height: tablet ? 300 : 170 }} contentFit="contain" accessibilityLabel={c.name} />
-            <Text style={s.charName}>{c.name}</Text>
-            <Text style={s.charText}>{c.text}</Text>
-          </View>
-        ))}
-      </Grid>
-
       <Card>
         <H2>Die fünf Stufen des Wolfs</H2>
         <View style={s.stages}>
@@ -165,7 +150,9 @@ function StoryLane({ lane, title, intro, label }: { lane: Lane; title: string; i
       <H2>{title}</H2>
       <P dim>{intro}</P>
       {chapters.map(({ x, c, opened }) => {
-        const expanded = openCh.has(c) !== (c === newest);
+        // zugeklappt, bis man ein Kapitel antippt – so bleibt die Seite übersichtlich (Wunsch 1.12.2026)
+        const expanded = openCh.has(c);
+        const fresh = x.parts.some((_, p) => isNew(partId(lane, c, p)));
         const n = x.parts.length;
         return (
           <Card key={lane + c} style={{ padding: 0, overflow: 'hidden', gap: 0 }}>
@@ -173,6 +160,7 @@ function StoryLane({ lane, title, intro, label }: { lane: Lane; title: string; i
               <Image source={imgs[c]} style={{ width: '100%', aspectRatio: expanded ? 16 / 9 : 32 / 9 }} contentFit="cover" />
               <View style={{ padding: 14, paddingBottom: expanded ? 4 : 14, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <Text style={[s.charName, { flex: 1, textAlign: 'left' }]}>{`${label} ${c + 1}: ${x.title}`}</Text>
+                {fresh && !expanded ? <Text style={s.newBadge}>Neu · lesen</Text> : null}
                 <Icon name={expanded ? 'chevron-up' : 'chevron-down'} color={C.dim} />
               </View>
             </Pressable>
@@ -224,6 +212,7 @@ const s = StyleSheet.create({
   stage: { flex: 1, alignItems: 'center', gap: 2 },
   stageName: { fontFamily: F.bold, fontSize: 13, color: C.text, textAlign: 'center' },
   storyPic: { width: '100%', aspectRatio: 16 / 9, borderRadius: 12, marginVertical: 6 },
+  newBadge: { fontFamily: F.bold, fontSize: 13, color: C.bg, backgroundColor: C.gold, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden' },
   partHead: { fontFamily: F.bold, fontSize: 13, color: C.gold, letterSpacing: 0.5 },
   locked: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 6, paddingVertical: 4 },
   stageDays: { fontFamily: F.text, fontSize: 12, color: C.dim, textAlign: 'center' },

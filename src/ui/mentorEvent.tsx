@@ -51,7 +51,7 @@ export function MentorEvents() {
 const s = StyleSheet.create({
   back: { flex: 1, backgroundColor: 'rgba(5,8,20,0.8)', alignItems: 'center', justifyContent: 'center', padding: 16 },
   box: { width: '100%', maxWidth: 460, backgroundColor: C.card, borderRadius: 22, overflow: 'hidden', borderWidth: 1.5, borderColor: C.gold },
-  top: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center', gap: 6, paddingTop: 16, paddingHorizontal: 12, backgroundColor: 'rgba(31,77,58,0.45)' },
+  top: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center', gap: 6, paddingTop: 16, paddingHorizontal: 12, backgroundColor: C.forest },
   pose: { width: 120, height: 200 },
   body: { padding: 20, alignItems: 'center', gap: 10 },
   pic: { width: 170, height: 170, marginBottom: 10 },

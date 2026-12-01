@@ -7,7 +7,8 @@ import { TROPHIES, type TrophyDef } from '../../logic/trophies.ts';
 import { ITEMS, OUTFITS, RARITY_COLOR, RARITY_NAME, ruleText, unlockedItems, unlockedOutfits, type Hero } from '../../logic/world.ts';
 import { useStore } from '../../state/store';
 import { ITEM_IMG, OUTFIT_IMG, TROPHY_BORROWED, TROPHY_IMG } from '../../ui/images';
-import { Button, Card, Chip, Grid, H2, Icon, P, PlaceholderNote, Screen, Sheet, useLayout } from '../../ui/kit';
+import { Button, Card, Chip, Grid, H2, Icon, P, PlaceholderNote, Screen, Sheet, tell, useLayout } from '../../ui/kit';
+import { shareTrophy } from '../../ui/shareTrophy';
 import { C, F } from '../../ui/theme';
 
 type View_ = 'trophies' | 'outfits' | 'items';
@@ -113,6 +114,21 @@ export default function Collection() {
             <P style={{ textAlign: 'center' }}>{state.firsts['t:' + open.id] !== undefined ? open.text : 'So bekommst du sie: ' + open.how}</P>
             {state.firsts['t:' + open.id] !== undefined ? <P dim>Erreicht am {shortDateDe(dayKey(new Date(state.firsts['t:' + open.id])))}</P> : null}
             {TROPHY_BORROWED.has(open.id) ? <PlaceholderNote text="Bild vorerst aus der Lebensrad-App geliehen" /> : null}
+            {state.firsts['t:' + open.id] !== undefined && TROPHY_IMG[open.id] ? (
+              <Button
+                title="Teilen"
+                icon="share-variant"
+                kind="ghost"
+                onPress={async () => {
+                  try {
+                    const r = await shareTrophy({ name: open.name, text: open.text, date: shortDateDe(dayKey(new Date(state.firsts['t:' + open.id]))), img: TROPHY_IMG[open.id] });
+                    if (r === 'saved') tell('Bild gespeichert', 'Deine Trophäe liegt jetzt als Bild bei deinen Downloads – du kannst sie zum Beispiel in deinen Status stellen.');
+                  } catch {
+                    tell('Das ging nicht', 'Das Bild konnte gerade nicht erstellt werden.');
+                  }
+                }}
+              />
+            ) : null}
           </View>
         ) : null}
       </Sheet>

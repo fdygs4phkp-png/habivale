@@ -207,7 +207,7 @@ export default function Today() {
 }
 
 const s = StyleSheet.create({
-  mentor: { flexDirection: 'row', gap: 12, alignItems: 'center', backgroundColor: 'rgba(31,77,58,0.55)', borderRadius: 16, padding: 14 },
+  mentor: { flexDirection: 'row', gap: 12, alignItems: 'center', backgroundColor: C.forest, borderRadius: 16, padding: 14 },
   inboxFrom: { fontFamily: F.bold, fontSize: 15, color: C.gold },
   inboxText: { fontFamily: F.text, fontSize: 17, color: C.text, marginTop: 2 },
   mentorImg: { width: 56, height: 56, borderRadius: 28, borderWidth: 2, borderColor: C.gold },

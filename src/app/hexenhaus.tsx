@@ -76,7 +76,8 @@ export default function WitchHouse() {
           ? `${open} von ${TALES.length} Geschichten. Jeden Tag, an dem du Ylva besuchst, erzählt sie dir eine neue.`
           : `Alle ${TALES.length} Geschichten. Ylva freut sich trotzdem über jeden Besuch.`}
       </P>
-      {TALES.map((t, i) => {
+      {/* nur erzählte Geschichten und die nächste (verschlossen) – nicht zwölf graue Zeilen */}
+      {TALES.slice(0, Math.min(TALES.length, open + 1)).map((t, i) => {
         const has = i < open;
         const isOpen = openTale === i;
         return (
@@ -91,7 +92,7 @@ export default function WitchHouse() {
           >
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
               <Icon name={has ? 'book-open-variant' : 'lock-outline'} size={20} color={has ? C.gold : C.dim} />
-              <Text style={[s.taleTitle, !has && { color: C.dim }]}>{has ? `${i + 1}. ${t.title}` : `${i + 1}. Noch nicht erzählt`}</Text>
+              <Text style={[s.taleTitle, !has && { color: C.dim }]}>{has ? `${i + 1}. ${t.title}` : `${i + 1}. Kommt beim nächsten Besuch · noch ${TALES.length - open} ${TALES.length - open === 1 ? 'Geschichte' : 'Geschichten'}`}</Text>
               {has ? <Icon name={isOpen ? 'chevron-up' : 'chevron-down'} size={20} color={C.dim} /> : null}
             </View>
             {isOpen ? (
