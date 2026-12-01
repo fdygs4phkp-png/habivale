@@ -8,6 +8,9 @@ import type { AppState } from './types.ts';
 
 export type Lane = 'b' | 's';
 
+/** Kostenlos: so viele Kapitel der Waldhüter-Saga (Entscheidung der Nutzerin 1.12.2026: nur das erste). */
+export const FREE_STORY_CHAPTERS = 1;
+
 export interface PartRef {
   lane: Lane;
   ch: number;
@@ -25,6 +28,7 @@ export function availableParts(s: AppState, lane: Lane, today: DayKey): PartRef[
   const out: PartRef[] = [];
   for (let c = 0; c < list.length; c++) {
     if (!ruleMet(s, list[c].rule, today)) break;
+    if (lane === 's' && c >= FREE_STORY_CHAPTERS && !s.premium) break; // ohne Premium nur das erste Kapitel der Waldhüter-Saga
     list[c].parts.forEach((_, p) => out.push({ lane, ch: c, part: p, id: partId(lane, c, p) }));
   }
   return out;

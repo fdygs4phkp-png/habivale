@@ -74,6 +74,8 @@ export interface AppState {
   weeks: Record<DayKey, WeekNote>;
   /** Testphase: Premium-Funktionen an/aus (später über das Abo) */
   premium: boolean;
+  /** Premium über einen Code bzw. später das Abo: gültig bis (ms). Fehlt/null = kein Server-Premium (alter Test-Schalter). */
+  premiumUntil?: number | null;
   /** Testphase: Kinder-Modus ansehen, ohne ein Kinderprofil zu sein */
   kidPreview: boolean;
   /** Das eigene Tagebuch: geführt (Fragen) oder leer (freie Seiten), Hoch- oder Querformat (Einstellungs-Block, `sMt`) */
@@ -214,6 +216,5 @@ export function habitLimit(premium: boolean): number {
   return premium ? PREMIUM_HABIT_LIMIT : FREE_HABIT_LIMIT;
 }
 /** Test-Code für Premium (Testphase, bis das Abo kommt). */
-export const PREMIUM_TEST_CODE = 'HABIVALE-PRO';
 export const FREE_SAVINGS_GOALS = 1;
 export const MAX_SAVINGS_GOALS = 5;

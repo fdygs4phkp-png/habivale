@@ -67,6 +67,7 @@ function normalize(raw: unknown): AppState {
     goals: r.goals || [],
     weeks: r.weeks || {},
     premium: r.premium ?? true,
+    premiumUntil: r.premiumUntil ?? null,
     kidPreview: r.kidPreview ?? false,
     diary: r.diary ?? null,
     sMt: r.sMt ?? 0,

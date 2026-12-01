@@ -30,6 +30,7 @@ export default function RootLayout() {
           <Stack.Screen name="geld" />
           <Stack.Screen name="hexenhaus" />
           <Stack.Screen name="einstellungen" />
+          <Stack.Screen name="codes" />
           <Stack.Screen name="konto" />
           <Stack.Screen name="familie" />
           <Stack.Screen name="verbinden" />

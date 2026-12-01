@@ -2,10 +2,9 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Platform, Pressable, Share, View } from 'react-native';
 import { dayKey } from '../logic/date.ts';
-import { useAccount } from '../state/account';
+import { errorText, useAccount } from '../state/account';
 import { ParentGate } from '../ui/gate';
 import { useStore } from '../state/store';
-import { PREMIUM_TEST_CODE } from '../logic/types.ts';
 import { APP_VERSION } from '../version';
 import { forceReload, useUpdate } from '../ui/update';
 import { ask, Button, Card, Chip, Field, H2, Icon, P, Screen, tell } from '../ui/kit';
@@ -43,6 +42,7 @@ export default function Settings() {
   const account = useAccount();
   const [name, setName] = useState(state.profileName);
   const [pro, setPro] = useState('');
+  const [busy, setBusy] = useState(false);
   const upd = useUpdate();
 
   const exportNow = async () => {
@@ -110,34 +110,70 @@ export default function Settings() {
     </Screen>
   );
 
+  function codeField(label: string) {
+    return (
+      <>
+        <Field label={label} value={pro} onChangeText={setPro} autoCapitalize="characters" placeholder="HV-XXXX-XXXX" />
+        <Button
+          title={busy ? 'Einen Moment …' : 'Einlösen'}
+          icon="star-outline"
+          disabled={!pro.trim() || busy}
+          onPress={async () => {
+            setBusy(true);
+            try {
+              const until = await account.redeemPremium(pro);
+              setPro('');
+              tell('Premium ist an', `Viel Freude mit allem, was jetzt dazukommt! Gültig bis ${new Date(until).toLocaleDateString('de-DE')}.`);
+            } catch (e) {
+              tell('Das ging nicht', errorText(e));
+            } finally {
+              setBusy(false);
+            }
+          }}
+        />
+      </>
+    );
+  }
+
   function grown() {
     return (
       <>
+      {account.isAdmin ? (
+        <Card onPress={() => router.push('/codes')} label="Premium-Codes verwalten">
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Icon name="ticket-confirmation-outline" color={C.gold} size={28} />
+            <View style={{ flex: 1 }}>
+              <H2>Premium-Codes</H2>
+              <P dim>Nur für Betreiber: Codes für Testfamilien erstellen und verfolgen</P>
+            </View>
+            <Icon name="chevron-right" color={C.dim} />
+          </View>
+        </Card>
+      ) : null}
       <Card>
         <H2>Premium</H2>
         {state.family?.role === 'child' ? (
           <P dim>{state.premium ? 'Premium ist an – das gehört zum Premium deiner Eltern.' : 'Premium gilt für die ganze Familie. Wenn deine Eltern Premium haben, ist es hier von selbst an.'}</P>
         ) : state.premium ? (
           <>
-            <P dim>Premium ist an.{state.family?.role === 'parent' ? ' Es gilt auch für eure Kinderprofile.' : ''} Später gehört Premium zum Abo. Deine Daten bleiben immer erhalten, auch wenn du es ausschaltest.</P>
-            <Chip title="Zurück zu Kostenlos (zum Ausprobieren)" on={false} onPress={() => store.setPremium(false)} />
+            <P dim>
+              Premium ist an{state.premiumUntil ? ` bis ${new Date(state.premiumUntil).toLocaleDateString('de-DE')}` : ''}.{state.family?.role === 'parent' ? ' Es gilt auch für eure Kinderprofile.' : ''} Deine Daten bleiben immer erhalten, auch wenn Premium endet.
+            </P>
+            {!state.premiumUntil ? <Chip title="Zurück zu Kostenlos (zum Ausprobieren)" on={false} onPress={() => store.setPremium(false)} /> : null}
+            {account.status !== 'none' ? codeField('Weiteren Code einlösen (verlängert Premium)') : null}
           </>
         ) : (
           <>
-            <P dim>Mit Premium: bis zu 12 Gewohnheiten, das Tagebuch, der wachsende Wolf, das Refugium, Kleidung und Sammlung – für die ganze Familie. Später gehört Premium zum Abo. In der Testphase schaltest du es mit dem Test-Code frei.</P>
-            <Field label="Premium-Code" value={pro} onChangeText={setPro} autoCapitalize="characters" placeholder="Code eingeben" />
-            <Button
-              title="Freischalten"
-              icon="star-outline"
-              disabled={!pro.trim()}
-              onPress={() => {
-                if (pro.trim().toUpperCase().replace(/\s+/g, '') === PREMIUM_TEST_CODE) {
-                  store.setPremium(true);
-                  setPro('');
-                  tell('Premium ist an', 'Viel Freude mit allem, was jetzt dazukommt!');
-                } else tell('Code stimmt nicht', 'Bitte prüf den Code noch einmal.');
-              }}
-            />
+            <P dim>
+              {state.premiumUntil ? `Dein Premium ist am ${new Date(state.premiumUntil).toLocaleDateString('de-DE')} abgelaufen. Alles, was du gemacht hast, bleibt erhalten. ` : ''}
+              Mit Premium: bis zu 12 Gewohnheiten, die ganze Waldhüter-Saga, das Tagebuch, der wachsende Wolf, das Refugium, Kleidung und Sammlung – für die ganze Familie.
+            </P>
+            {account.status === 'none' ? (
+              <>
+                <P dim>Hast du einen Premium-Code? Zum Einlösen brauchst du ein Konto – dann gilt Premium auch auf deinen anderen Geräten.</P>
+                <Button title="Konto anlegen oder anmelden" kind="ghost" icon="account-outline" onPress={() => router.push('/konto')} />
+              </>
+            ) : codeField('Premium-Code')}
           </>
         )}
       </Card>

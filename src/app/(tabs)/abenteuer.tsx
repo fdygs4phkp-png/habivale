@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { dayKey } from '../../logic/date.ts';
-import { partId, storyOpen, type Lane } from '../../logic/story.ts';
+import { FREE_STORY_CHAPTERS, partId, storyOpen, type Lane } from '../../logic/story.ts';
 import { levelInfo, wolfStage, WOLF_STAGES } from '../../logic/progress.ts';
 import { keptWolf, xpOf } from '../../logic/trophies.ts';
 import { BACKSTORY, OUTFITS, RARITY_COLOR, RARITY_NAME, ruleMet, ruleText, STORY_CHAPTERS } from '../../logic/world.ts';
@@ -123,7 +123,7 @@ export default function Adventure() {
           ))}
         </View>
       </Card>
-      <StoryLane lane="s" title="Lyra, Kael und Fenrir – Das Geheimnis der Waldhüter" intro="Jeden Tag öffnet sich ein neues Kapitel." label="Kapitel" />
+      <StoryLane lane="s" title="Die Waldhüter-Saga" intro="Band 1: „Lyra, Kael und Fenrir – Das Geheimnis der Waldhüter“. Jeden Tag öffnet sich ein neues Kapitel." label="Kapitel" />
     </Screen>
   );
 }
@@ -148,12 +148,14 @@ function StoryLane({ lane, title, intro, label }: { lane: Lane; title: string; i
   let newest = -1, newestTs = -1;
   list.forEach((_, c) => list[c].parts.forEach((__, p) => { const id = partId(lane, c, p); const ts = id === so.next?.id ? Date.now() : read[id] ?? -1; if (ts > newestTs) { newestTs = ts; newest = c; } }));
   const [openCh, setOpenCh] = useState<Set<number>>(new Set());
-  const chapters = list.map((x, c) => ({ x, c, opened: x.parts.map((_, p) => so.open.has(partId(lane, c, p))) })).filter((k) => k.opened.some(Boolean));
+  const lockedPrem = lane === 's' && !state.premium;
+  const chapters = list.map((x, c) => ({ x, c, opened: x.parts.map((_, p) => so.open.has(partId(lane, c, p))) })).filter((k) => k.opened.some(Boolean) && !(lockedPrem && k.c >= FREE_STORY_CHAPTERS));
   const lastCh = chapters.length ? chapters[chapters.length - 1] : null;
   const nextLocked = (() => {
     // Was als Nächstes kommt: weiterer Teil (morgen) oder ein verschlossenes Kapitel
     if (lastCh && lastCh.opened.some((o) => !o)) return { text: lane === 'b' ? 'Morgen erzählt Ylva weiter.' : 'Morgen geht die Geschichte weiter.' };
     const c = lastCh ? lastCh.c + 1 : 0;
+    if (lockedPrem && c >= FREE_STORY_CHAPTERS) return { text: `${label} ${c + 1} und alle weiteren: Mit Premium geht die Waldhüter-Saga weiter.` };
     if (c >= list.length) return lane === 's' ? { text: 'Die nächsten Kapitel sind bald da.' } : null;
     if (ruleMet(state, list[c].rule, today)) return { text: lane === 'b' ? 'Morgen erzählt Ylva weiter.' : 'Morgen geht die Geschichte weiter.' };
     return { text: `${label} ${c + 1}: Noch verschlossen – ${ruleText(list[c].rule)}.` };

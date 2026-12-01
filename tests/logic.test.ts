@@ -1,5 +1,6 @@
 import { lessonsFor, lessonsOpen } from '../src/logic/lessons.ts';
-import { storyOpen } from '../src/logic/story.ts';
+import { FREE_STORY_CHAPTERS, storyOpen } from '../src/logic/story.ts';
+import { applyPremiumUntil } from '../src/logic/premium.ts';
 // Prüfungen der Logik ohne App: `npm test`
 import assert from 'node:assert/strict';
 import { addDays, dayKey, weekday } from '../src/logic/date.ts';
@@ -299,4 +300,25 @@ ok('Geschichte: ein neues Kapitel je Tag, kein Rückblick mehr', () => {
   assert.equal(BACKSTORY.length, 0);
   assert.ok(STORY_CHAPTERS.length >= 5 && STORY_CHAPTERS.every((c) => c.parts.length === 1));
   assert.equal(ruleMet(st, STORY_CHAPTERS[0].rule, '2026-11-20'), true);
+});
+
+ok('Premium-Codes: Server-Stand übernehmen, kostenlos nur Kapitel 1 der Waldhüter-Saga', () => {
+  const day = (ts: number) => dayKey(new Date(ts));
+  const now = Date.parse('2026-12-01T12:00:00Z');
+  const free = { ...base(), premium: false, premiumUntil: null, story: { 's1-1': new Date(2026, 10, 20, 9).getTime() } } as AppState;
+  // ohne Server-Freischaltung bleibt alles, wie es ist
+  assert.equal(applyPremiumUntil(free, null, now), free);
+  // Code eingelöst → an, mit Datum
+  const on = applyPremiumUntil(free, '2027-03-01T12:00:00Z', now);
+  assert.equal(on.premium, true); assert.equal(on.premiumUntil, Date.parse('2027-03-01T12:00:00Z')); assert.equal(on.sMt, now);
+  // unverändert → derselbe Stand (kein unnötiges Hochladen)
+  assert.equal(applyPremiumUntil(on, '2027-03-01T12:00:00Z', now + 1000), on);
+  // abgelaufen → aus, Datum bleibt
+  const off = applyPremiumUntil(on, '2027-03-01T12:00:00Z', Date.parse('2027-03-02T00:00:00Z'));
+  assert.equal(off.premium, false); assert.equal(off.premiumUntil, Date.parse('2027-03-01T12:00:00Z'));
+  // kostenlos: nach Kapitel 1 kommt kein weiteres Kapitel
+  assert.equal(FREE_STORY_CHAPTERS, 1);
+  assert.equal(storyOpen(free, '2026-11-21', day).next, null);
+  // mit Premium geht es mit Kapitel 2 weiter
+  assert.equal(storyOpen(on, '2026-11-21', day).next?.id, 's2-1');
 });

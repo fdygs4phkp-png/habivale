@@ -56,6 +56,7 @@ export function mergeState(local: AppState, remote: AppState): AppState {
     ...local,
     profileName: s.profileName,
     premium: s.premium,
+    premiumUntil: s.premiumUntil ?? null,
     kidPreview: s.kidPreview ?? false,
     diary: s.diary ?? local.diary ?? remote.diary ?? null,
     hero: s.hero ?? 'lyra',

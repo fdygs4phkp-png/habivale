@@ -11,6 +11,7 @@ import { hasContent, mergeState } from '../logic/merge.ts';
 import { buildSnapshot, snapshotKey, type Snapshot } from '../logic/share.ts';
 import { ageStage, defaultShares, type AppState, type Avatar, type ChildProfile, type FamilyInfo, type InboxItem, type ParentMessage } from '../logic/types.ts';
 import { splitCents } from '../logic/money.ts';
+import { applyPremiumUntil } from '../logic/premium.ts';
 import * as cr from '../sync/crypto';
 import * as api from '../sync/supabase';
 import { normalize, useStore } from './store';
@@ -33,6 +34,18 @@ export interface ChildView {
   left?: boolean;
 }
 
+export interface PremiumCodeRow {
+  code: string;
+  note: string;
+  months: number;
+  created_at: string;
+  expires_at: string;
+  redeemed_at: string | null;
+  redeemed_email: string | null;
+  until: string | null;
+  revoked_at: string | null;
+}
+
 type Account = {
   status: SyncStatus;
   email: string | null;
@@ -47,6 +60,15 @@ type Account = {
   syncNow: () => Promise<void>;
   recoveryCode: () => Promise<string | null>;
   deleteAccount: () => Promise<void>;
+  /** Betreiber (Tabelle app_admins): darf Premium-Codes erstellen */
+  isAdmin: boolean;
+  /** Premium-Code einlösen (nur Erwachsenen-Konto). Gibt „gültig bis“ zurück. */
+  redeemPremium: (code: string) => Promise<number>;
+  adminCodes: {
+    create: (note: string, months: number) => Promise<string>;
+    list: () => Promise<PremiumCodeRow[]>;
+    revoke: (code: string) => Promise<void>;
+  };
   // Familie – Eltern
   createFamily: () => Promise<void>;
   addChild: (name: string, birthYear: number, avatar: Avatar) => Promise<{ code: string; expires: string }>;
@@ -65,6 +87,16 @@ const Ctx = createContext<Account | null>(null);
 export function errorText(e: unknown): string {
   if (e instanceof api.ApiError) {
     if (e.code === 'offline') return 'Keine Internetverbindung.';
+    const pm: Record<string, string> = {
+      code_unknown: 'Diesen Code gibt es nicht. Bitte prüf ihn noch einmal.',
+      code_used: 'Dieser Code wurde schon eingelöst.',
+      code_expired: 'Dieser Code ist abgelaufen. Bitte frag nach einem neuen.',
+      code_revoked: 'Dieser Code gilt nicht mehr.',
+      adult_only: 'Codes lösen Eltern in ihrem eigenen Konto ein – Premium gilt dann für die ganze Familie.',
+      not_admin: 'Das dürfen nur Betreiber.',
+      not_revocable: 'Dieser Code ist schon eingelöst oder gesperrt.',
+    };
+    if (pm[e.message]) return pm[e.message];
     if (e.code === 'invalid_credentials') return 'E-Mail oder Passwort stimmt nicht.';
     if (e.code === 'user_already_exists') return 'Mit dieser E-Mail gibt es schon ein Konto. Bitte anmelden.';
     if (e.code === 'weak_password') return 'Das Passwort ist zu schwach.';
@@ -98,6 +130,8 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
   const [status, setStatus] = useState<SyncStatus>('none');
   const [lastSync, setLastSync] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const adminChecked = useRef<string | null>(null);
   const envRef = useRef<cr.Envelope | null>(null);
   const sessionRef = useRef<api.Session | null>(null);
   sessionRef.current = session;
@@ -210,6 +244,21 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
     for (const r of rows) await api.deleteInbox(s, r.id).catch(() => {});
   }, []);
 
+  /** Erwachsene: Premium-Stand (Code/Abo) vom Server holen; einmal je Anmeldung auch, ob Betreiber. */
+  const pullPremium = useCallback(async (s: api.Session) => {
+    if (targetRef.current.kind === 'child') return;
+    const until = await api.rpc<string | null>(s, 'premium_status', {});
+    const next = applyPremiumUntil(stateRef.current, until);
+    if (next !== stateRef.current) {
+      applyRef.current(next);
+      stateRef.current = next;
+    }
+    if (adminChecked.current !== s.user.id) {
+      setIsAdmin(!!(await api.rpc<boolean>(s, 'am_i_admin', {}).catch(() => false)));
+      adminChecked.current = s.user.id;
+    }
+  }, []);
+
   /** Eltern: Premium-Stand an alle verbundenen Kinder schicken, wenn er sich geändert hat. */
   const pushPremium = useCallback(async (s: api.Session) => {
     const f = stateRef.current.family;
@@ -276,12 +325,13 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
       lastUploaded.current = mergedJson;
       await pushShares(s);
       await pullInbox(s);
+      await pullPremium(s).catch(() => {});
       await pushPremium(s).catch(() => {});
       return;
     }
     throw new Error('Abgleich gerade nicht möglich. Bitte später noch einmal.');
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fresh, pushShares, pullInbox, pushPremium]);
+  }, [fresh, pushShares, pullInbox, pullPremium, pushPremium]);
 
   const syncNow = useCallback(async () => {
     if (!keyRef.current || !sessionRef.current) return;
@@ -350,6 +400,8 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
     setStatus('none');
     setLastSync(null);
     setError(null);
+    setIsAdmin(false);
+    adminChecked.current = null;
   };
 
   /** Eigene Elternrolle auf dem Server (Mitglieds-Id). */
@@ -374,6 +426,23 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
       status,
       email: session?.user.email ?? null,
       isChild: target.kind === 'child',
+      isAdmin,
+      redeemPremium: async (code) => {
+        const s = await fresh();
+        const until = await api.rpc<string | null>(s, 'premium_redeem', { p_code: code.trim() });
+        const next = applyPremiumUntil(stateRef.current, until);
+        if (next !== stateRef.current) {
+          applyRef.current(next);
+          stateRef.current = next;
+        }
+        void syncNow();
+        return Date.parse(until || '') || 0;
+      },
+      adminCodes: {
+        create: async (note, months) => api.rpc<string>(await fresh(), 'admin_premium_code_create', { p_note: note.trim(), p_months: months }),
+        list: async () => api.rpc<PremiumCodeRow[]>(await fresh(), 'admin_premium_code_list', {}),
+        revoke: async (code) => { await api.rpc(await fresh(), 'admin_premium_code_revoke', { p_code: code }); },
+      },
       lastSync,
       error,
       available: cr.cryptoAvailable(),
@@ -615,7 +684,7 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
       },
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [status, session, target, lastSync, error, syncNow, fresh],
+    [status, session, target, lastSync, error, syncNow, fresh, isAdmin],
   );
 
   return <Ctx.Provider value={account}>{children}</Ctx.Provider>;
