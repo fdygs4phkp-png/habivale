@@ -4,8 +4,8 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { dayKey } from '../../logic/date.ts';
 import { FREE_STORY_CHAPTERS, partId, storyOpen, type Lane } from '../../logic/story.ts';
-import { levelInfo, wolfStage, WOLF_STAGES } from '../../logic/progress.ts';
-import { keptWolf, xpOf } from '../../logic/trophies.ts';
+import { wolfStage, WOLF_STAGES } from '../../logic/progress.ts';
+import { keptWolf, levelOf } from '../../logic/trophies.ts';
 import { BACKSTORY, OUTFITS, RARITY_COLOR, RARITY_NAME, ruleMet, ruleText, STORY_CHAPTERS } from '../../logic/world.ts';
 import { useStore } from '../../state/store';
 import { BACKSTORY_IMG, BACKSTORY_IMG_MISSING, IMG, OUTFIT_IMG, STORY_IMG, STORY_IMG_MISSING, STORY_INLINE } from '../../ui/images';
@@ -16,8 +16,8 @@ import { C, F } from '../../ui/theme';
 export default function Adventure() {
   const { state, setHero, today } = useStore();
   const { tablet } = useLayout();
-  const xp = xpOf(state);
-  const lv = levelInfo(xp);
+  const lv = levelOf(state);
+  const xp = lv.xp;
   const w0 = wolfStage(state.habits, state.done, keptWolf(state));
   const premium = state.premium;
   // Ohne Premium bleibt der Wolf ein Welpe (die Fortschritte zählen trotzdem weiter und sind mit Premium sofort da)

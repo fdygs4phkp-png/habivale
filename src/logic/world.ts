@@ -3,9 +3,9 @@
 
 import { activeDays, longestStreak } from './habits.ts';
 import { entryHasContent } from './journal.ts';
-import { levelInfo, wolfStage } from './progress.ts';
+import { wolfStage } from './progress.ts';
 import { refugeStage } from './refuge.ts';
-import { xpOf } from './trophies.ts';
+import { levelOf } from './trophies.ts';
 import { dayKey, daysBetween, type DayKey } from './date.ts';
 import type { AppState } from './types.ts';
 
@@ -50,7 +50,7 @@ export function ruleText(r: Rule): string {
 export function ruleMet(s: AppState, r: Rule, today: DayKey): boolean {
   switch (r.kind) {
     case 'start': return true;
-    case 'level': return levelInfo(xpOf(s)).level >= r.n;
+    case 'level': return levelOf(s).level >= r.n;
     case 'days': return activeDays(s.habits, s.done).length >= r.n;
     case 'wolf': return Math.max(wolfStage(s.habits, s.done).index, ...[1, 2, 3, 4].filter((i) => s.firsts['wolf:' + i] !== undefined)) >= r.n;
     case 'streak': return s.habits.some((h) => longestStreak(h, s.done, today) >= r.n);

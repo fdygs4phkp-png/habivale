@@ -6,7 +6,7 @@ import { activeDays, doneByDay, longestStreak } from './habits.ts';
 import { entryHasContent } from './journal.ts';
 import { moneyXp } from './money.ts';
 import { REFUGE_STAGES, refugeStageByDays } from './refuge.ts';
-import { levelInfo, totalXp, wolfStage, WOLF_STAGES } from './progress.ts';
+import { levelInfo, totalXp, wolfStage, WOLF_STAGES, xpForLevel } from './progress.ts';
 import type { AppState } from './types.ts';
 
 export interface TrophyDef {
@@ -33,6 +33,16 @@ function cameBack(s: AppState): boolean {
 
 export function xpOf(s: AppState): number {
   return totalXp(s.habits, s.done) + moneyXp(s);
+}
+
+/** Level mit Bestandsschutz: nie niedriger als ein schon erreichtes Level (`firsts['lv:n']`), z. B. nach der neuen Punkte-Regel 0.25.0. */
+export function levelOf(s: AppState): { level: number; from: number; to: number; xp: number } {
+  const xp = xpOf(s);
+  const info = levelInfo(xp);
+  let kept = 1;
+  for (const k of Object.keys(s.firsts || {})) if (k.startsWith('lv:')) kept = Math.max(kept, Number(k.slice(3)) || 1);
+  if (kept > info.level) return { level: kept, from: xpForLevel(kept), to: xpForLevel(kept + 1), xp };
+  return { ...info, xp };
 }
 
 export const TROPHIES: TrophyDef[] = [

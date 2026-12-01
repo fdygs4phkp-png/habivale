@@ -9,7 +9,7 @@ import { totalXp, xpToday, levelInfo, wolfStage, xpForLevel } from '../src/logic
 import { splitCents, balances, parseEuro, formatEuro, fillLevel, DEFAULT_SPLIT, allocate, monthSummary, moneyXp, wishDue, newWaitUntil } from '../src/logic/money.ts';
 import type { AppState, Habit, MoneyEntry } from '../src/logic/types.ts';
 import { mergeState, hasContent } from '../src/logic/merge.ts';
-import { updateFirsts, pendingEvents, keptWolf } from '../src/logic/trophies.ts';
+import { updateFirsts, pendingEvents, keptWolf, levelOf } from '../src/logic/trophies.ts';
 import { ruleMet, unlockedOutfits, unlockedDecor, STORY_CHAPTERS, BACKSTORY } from '../src/logic/world.ts';
 import { adviceFor, talesOpen, taleOfDay, TALES } from '../src/logic/mentor.ts';
 import { refugeStage, seasonOf, sceneOf, isChristmasTime } from '../src/logic/refuge.ts';
@@ -60,14 +60,23 @@ ok('Wochentage: nicht fällige Tage brechen keine Streak', () => {
   assert.ok(Math.abs((successRate(a, d, T) ?? 0) - 3 / 9) < 1e-9); // 9 fällige Tage seit 1.11.
 });
 
-ok('XP: höchstens 5 Haken am Tag, Tagesbonus fair', () => {
+ok('XP: Dranbleiben zählt, nicht die Zahl der Gewohnheiten', () => {
   const one = [h('a')];
-  assert.equal(xpToday(one, toggleDone({}, 'a', T), T), 30); // 10 + Bonus 20
-  const eight = 'abcdefgh'.split('').map((x) => h(x));
-  let d = {};
-  for (const x of 'abcdefgh') d = toggleDone(d, x, T);
-  assert.equal(xpToday(eight, d, T), 70); // 5 × 10 + 20
-  assert.equal(totalXp(eight, d), 70);
+  assert.equal(xpToday(one, toggleDone({}, 'a', T), T), 55); // dabei 30 + alles erledigt 20 + 1 Haken 5
+  const three = 'abc'.split('').map((x) => h(x));
+  const twelve = 'abcdefghijkl'.split('').map((x) => h(x));
+  let d3 = {}, d12 = {};
+  for (const x of 'abc') d3 = toggleDone(d3, x, T);
+  for (const x of 'abcdefghijkl') d12 = toggleDone(d12, x, T);
+  assert.equal(xpToday(three, d3, T), 65); // 30 + 20 + 3 × 5
+  assert.equal(xpToday(twelve, d12, T), 65); // gleich viel wie mit drei
+  // Serie: gestern auch dabei → +10
+  const y = addDays(T, -1);
+  const d3s = toggleDone(d3, 'a', y);
+  assert.equal(xpToday(three, d3s, T), 75);
+  assert.equal(totalXp(three, d3s), 75 + 30 + 5); // gestern: dabei 30, 1 Haken 5 (nicht alles erledigt)
+  // nur einen von drei erledigt: kein Tagesbonus
+  assert.equal(xpToday(three, toggleDone({}, 'b', T), T), 35);
 });
 
 ok('Level-Kurve', () => {
@@ -322,3 +331,11 @@ ok('Premium-Codes: Server-Stand übernehmen, kostenlos nur Kapitel 1 der Waldhü
   // mit Premium geht es mit Kapitel 2 weiter
   assert.equal(storyOpen(on, '2026-11-21', day).next?.id, 's2-1');
 });
+
+ok('Level: nie zurück (Bestandsschutz nach neuer Punkte-Regel)', () => {
+  const s = { ...base(), habits: [h('a')], done: toggleDone({}, 'a', T), firsts: { 'lv:2': 1, 'lv:3': 1, 'lv:4': 2 } } as AppState;
+  const l = levelOf(s);
+  assert.equal(l.level, 4); assert.equal(l.from, xpForLevel(4)); assert.equal(l.to, xpForLevel(5));
+  assert.equal(levelOf({ ...s, firsts: {} }).level, 1);
+});
+
