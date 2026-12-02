@@ -256,16 +256,17 @@ export const STORY_IMG = [
 ];
 /** Alle Kapitel 1–7 haben eigene Bilder (25.11.2026): Kopfbild 5 = der runde Stein, 6 = „Besiegt von einem Stiefel“, 7 = die alte Hütte am Bach. */
 export const STORY_IMG_MISSING = [false, false, false, false, false, false, false, false];
-/** Bilder mitten im Kapitel (Index wie STORY_CHAPTERS): erscheinen nach dem Absatz `after` (0-basiert). */
+/** Bilder mitten im Kapitel (Index wie STORY_CHAPTERS): erscheinen nach dem Absatz `after` (0-basiert, über alle Teile des Kapitels gezählt).
+ *  Erzeugt von `HABIVALE/Habivale-Skripte/app_geschichte_aus_buch.py`. */
 export const STORY_INLINE: { img: number; after: number }[][] = [
-  [{ img: require('../../assets/img/story/mb1-k1-1.webp'), after: 99 }],
-  [{ img: require('../../assets/img/story/mb1-k2-1.webp'), after: 85 }, { img: require('../../assets/img/story/mb1-k2-2.webp'), after: 88 }],
-  [{ img: require('../../assets/img/story/mb1-k3-1.webp'), after: 93 }, { img: require('../../assets/img/story/mb1-k3-2.webp'), after: 137 }, { img: require('../../assets/img/story/mb1-k3-3.webp'), after: 191 }],
-  [{ img: require('../../assets/img/story/mb1-k4-1.webp'), after: 94 }, { img: require('../../assets/img/story/mb1-k4-2.webp'), after: 122 }, { img: require('../../assets/img/story/mb1-k4-3.webp'), after: 150 }, { img: require('../../assets/img/story/mb1-k4-4.webp'), after: 177 }, { img: require('../../assets/img/story/mb1-k4-5.webp'), after: 212 }],
-  [{ img: require('../../assets/img/story/mb1-k5-1.webp'), after: 103 }, { img: require('../../assets/img/story/mb1-k5-2.webp'), after: 157 }],
-  [{ img: require('../../assets/img/story/mb1-k6-2.webp'), after: 12 }, { img: require('../../assets/img/story/mb1-k6-3.webp'), after: 83 }, { img: require('../../assets/img/story/mb1-k6-4.webp'), after: 141 }],
-  [{ img: require('../../assets/img/story/mb1-k7-1.webp'), after: 62 }, { img: require('../../assets/img/story/mb1-k7-2.webp'), after: 123 }, { img: require('../../assets/img/story/mb1-k7-3.webp'), after: 171 }, { img: require('../../assets/img/story/mb1-k7-4.webp'), after: 182 }],
-  [{ img: require('../../assets/img/story/mb1-k8-1.webp'), after: 17 }, { img: require('../../assets/img/story/mb1-k8-2.webp'), after: 94 }, { img: require('../../assets/img/story/mb1-k8-3.webp'), after: 122 }],
+  [{ img: require('../../assets/img/story/mb1-k1-1.webp'), after: 100 }],
+  [{ img: require('../../assets/img/story/mb1-k2-1.webp'), after: 84 }, { img: require('../../assets/img/story/mb1-k2-2.webp'), after: 87 }],
+  [{ img: require('../../assets/img/story/mb1-k3-1.webp'), after: 93 }, { img: require('../../assets/img/story/mb1-k3-2.webp'), after: 136 }, { img: require('../../assets/img/story/mb1-k3-3.webp'), after: 190 }],
+  [{ img: require('../../assets/img/story/mb1-k4-1.webp'), after: 94 }, { img: require('../../assets/img/story/mb1-k4-2.webp'), after: 121 }, { img: require('../../assets/img/story/mb1-k4-3.webp'), after: 149 }, { img: require('../../assets/img/story/mb1-k4-4.webp'), after: 176 }, { img: require('../../assets/img/story/mb1-k4-5.webp'), after: 211 }],
+  [{ img: require('../../assets/img/story/mb1-k5-1.webp'), after: 102 }, { img: require('../../assets/img/story/mb1-k5-2.webp'), after: 178 }],
+  [{ img: require('../../assets/img/story/mb1-k6-2.webp'), after: 12 }, { img: require('../../assets/img/story/mb1-k6-3.webp'), after: 82 }, { img: require('../../assets/img/story/mb1-k6-4.webp'), after: 141 }],
+  [{ img: require('../../assets/img/story/mb1-k7-1.webp'), after: 66 }, { img: require('../../assets/img/story/mb1-k7-2.webp'), after: 127 }, { img: require('../../assets/img/story/mb1-k7-3.webp'), after: 180 }, { img: require('../../assets/img/story/mb1-k7-4.webp'), after: 193 }],
+  [{ img: require('../../assets/img/story/mb1-k8-1.webp'), after: 17 }, { img: require('../../assets/img/story/mb1-k8-2.webp'), after: 93 }, { img: require('../../assets/img/story/mb1-k8-3.webp'), after: 121 }],
 ];
 
 /** Leisten-Symbole (goldene Bilder der Nutzer, Prompts Teil 2 Nr. 13). */

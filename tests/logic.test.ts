@@ -1,5 +1,5 @@
 import { lessonsFor, lessonsOpen } from '../src/logic/lessons.ts';
-import { FREE_STORY_CHAPTERS, storyOpen } from '../src/logic/story.ts';
+import { FREE_STORY_CHAPTERS, storyOpen, storyRead } from '../src/logic/story.ts';
 import { applyPremiumUntil } from '../src/logic/premium.ts';
 import { ADVENT, ADVENT_GRID, adventKey, adventUnlocked, adventVisible, adventWaiting, adventYear } from '../src/logic/advent.ts';
 // Prüfungen der Logik ohne App: `npm test`
@@ -308,7 +308,7 @@ ok('Geschichte: ein neues Kapitel je Tag, kein Rückblick mehr', () => {
   r = storyOpen(st, '2026-11-21', day);
   assert.equal(r.next?.id, 's2-1');
   assert.equal(BACKSTORY.length, 0);
-  assert.ok(STORY_CHAPTERS.length >= 5 && STORY_CHAPTERS.every((c) => c.parts.length === 1));
+  assert.ok(STORY_CHAPTERS.length >= 8 && STORY_CHAPTERS.every((c) => c.parts.length >= 2)); // seit 0.27.0 halbe/drittel Kapitel
   assert.equal(ruleMet(st, STORY_CHAPTERS[0].rule, '2026-11-20'), true);
 });
 
@@ -355,4 +355,20 @@ ok('Adventskalender: Türchen, Nachholen, Januar, Abgleich', () => {
   assert.equal(adventWaiting({}, '2026-07-01'), 0);
   const m = mergeState({ ...base(), advent: { [adventKey(2026, 1)]: 5 } }, { ...base(), advent: { [adventKey(2026, 1)]: 3, [adventKey(2026, 2)]: 9 } });
   assert.deepEqual(m.advent, { '2026-01': 3, '2026-02': 9 });
+});
+
+ok('Geschichte in Tagesteilen (0.27.0): halbe Kapitel, Bestandsschutz für früher Gelesenes', () => {
+  const day = (ts: number) => dayKey(new Date(ts));
+  // neu: am 3.12. Teil 1, am 4.12. Teil 2 desselben Kapitels, erst dann Kapitel 2
+  const st = { ...base(), story: { 's1-1': new Date(2026, 11, 3, 18).getTime() } } as AppState;
+  assert.equal(storyOpen(st, '2026-12-03', day).next, null);
+  assert.equal(storyOpen(st, '2026-12-04', day).next?.id, 's1-2');
+  // kostenlos: auch Teil 2 von Kapitel 1 gibt es, danach nichts mehr
+  const free = { ...st, premium: false, story: { 's1-1': 1, 's1-2': new Date(2026, 11, 4, 18).getTime() } } as AppState;
+  free.story!['s1-1'] = new Date(2026, 11, 3, 18).getTime();
+  assert.equal(storyOpen(free, '2026-12-05', day).next, null);
+  // früher (vor der Aufteilung) ganz gelesen: alle Teile gelten als gelesen, es geht mit Kapitel 2 weiter
+  const old = { ...base(), story: { 's1-1': new Date(2026, 10, 28, 18).getTime() } } as AppState;
+  assert.ok(storyRead(old)['s1-2'] !== undefined);
+  assert.equal(storyOpen(old, '2026-12-04', day).next?.id, 's2-1');
 });

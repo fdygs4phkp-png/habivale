@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { dayKey } from '../../logic/date.ts';
-import { FREE_STORY_CHAPTERS, partId, storyOpen, type Lane } from '../../logic/story.ts';
+import { FREE_STORY_CHAPTERS, partId, storyOpen, storyRead, type Lane } from '../../logic/story.ts';
 import { wolfStage, WOLF_STAGES } from '../../logic/progress.ts';
 import { keptWolf, levelOf } from '../../logic/trophies.ts';
 import { BACKSTORY, OUTFITS, RARITY_COLOR, RARITY_NAME, ruleMet, ruleText, STORY_CHAPTERS } from '../../logic/world.ts';
@@ -126,7 +126,7 @@ function StoryLane({ lane, title, intro, label }: { lane: Lane; title: string; i
   useEffect(() => {
     if (ready && so.next && so.next.lane === lane) markStory(so.next.id);
   }, [ready, so.next?.id, lane]);
-  const read = state.story || {};
+  const read = storyRead(state);
   // „Neu“ bleibt den ganzen Tag am Teil stehen, der heute dazukam
   const isNew = (id: string) => so.next?.id === id || (read[id] !== undefined && dayKey(new Date(read[id])) === today);
   // neuester offener Teil dieser Spur → sein Kapitel ist aufgeklappt
@@ -167,11 +167,11 @@ function StoryLane({ lane, title, intro, label }: { lane: Lane; title: string; i
             {expanded ? (
               <View style={{ paddingHorizontal: 14, paddingBottom: 14, gap: 10, maxWidth: tablet ? 760 : undefined }}>
                 {missing[c] ? <PlaceholderNote text="Übergang – eigenes Bild folgt" /> : null}
-                {x.parts.map((pt, p) => opened[p] ? (
+                {x.parts.map((pt, p) => { const off = x.parts.slice(0, p).reduce((n2, q) => n2 + q.length, 0); return opened[p] ? (
                   <View key={p} style={{ gap: 8 }}>
                     {n > 1 ? <Text style={s.partHead}>{`Teil ${p + 1} von ${n}${isNew(partId(lane, c, p)) ? ' · Neu' : ''}`}</Text> : isNew(partId(lane, c, p)) ? <Text style={s.partHead}>Neu</Text> : null}
                     {pt.map((para, i) => {
-                      const pics = lane === 's' && p === 0 ? (STORY_INLINE[c] || []).filter((q) => q.after === i) : [];
+                      const pics = lane === 's' ? (STORY_INLINE[c] || []).filter((q) => q.after === off + i) : [];
                       return (
                         <View key={i} style={{ gap: 10 }}>
                           <P>{para}</P>
@@ -180,7 +180,7 @@ function StoryLane({ lane, title, intro, label }: { lane: Lane; title: string; i
                       );
                     })}
                   </View>
-                ) : null)}
+                ) : null; })}
               </View>
             ) : null}
           </Card>
