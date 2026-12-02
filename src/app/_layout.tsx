@@ -29,6 +29,7 @@ export default function RootLayout() {
           <Stack.Screen name="habit" options={{ presentation: 'modal' }} />
           <Stack.Screen name="geld" />
           <Stack.Screen name="hexenhaus" />
+          <Stack.Screen name="advent" />
           <Stack.Screen name="einstellungen" />
           <Stack.Screen name="codes" />
           <Stack.Screen name="konto" />

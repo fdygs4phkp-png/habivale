@@ -3,9 +3,10 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { dayKey } from '../logic/date.ts';
-import { eventForToday } from '../logic/trophies.ts';
+import { wolfStage } from '../logic/progress.ts';
+import { eventForToday, keptWolf } from '../logic/trophies.ts';
 import { useStore } from '../state/store';
-import { CHEER, MENTOR_POSE, REFUGE_OUT, TROPHY_IMG, WOLF_HAPPY } from './images';
+import { cheerFor, MENTOR_POSE, REFUGE_OUT, TROPHY_IMG, WOLF_HAPPY } from './images';
 import { Button } from './kit';
 import { useMode } from './mode';
 import { C, F } from './theme';
@@ -16,7 +17,7 @@ export function MentorEvents() {
   if (!ready) return null;
   const ev = eventForToday(state, today, (ts) => dayKey(new Date(ts)));
   if (!ev) return null;
-  const pic = ev.trophyId ? TROPHY_IMG[ev.trophyId] : ev.wolf !== undefined ? WOLF_HAPPY[ev.wolf] : ev.refuge ? REFUGE_OUT.summer[ev.refuge - 1] : CHEER;
+  const pic = ev.trophyId ? TROPHY_IMG[ev.trophyId] : ev.wolf !== undefined ? WOLF_HAPPY[ev.wolf] : ev.refuge ? REFUGE_OUT.summer[ev.refuge - 1] : cheerFor(state.premium ? wolfStage(state.habits, state.done, keptWolf(state)).index : 0);
   const pose = ev.kind === 'trophy' ? MENTOR_POSE.gift : MENTOR_POSE.joy;
   return (
     <Modal visible transparent animationType="fade" onRequestClose={() => celebrate(ev.key)}>

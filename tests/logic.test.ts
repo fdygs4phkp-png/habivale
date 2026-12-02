@@ -1,6 +1,7 @@
 import { lessonsFor, lessonsOpen } from '../src/logic/lessons.ts';
 import { FREE_STORY_CHAPTERS, storyOpen } from '../src/logic/story.ts';
 import { applyPremiumUntil } from '../src/logic/premium.ts';
+import { ADVENT, ADVENT_GRID, adventKey, adventUnlocked, adventVisible, adventWaiting, adventYear } from '../src/logic/advent.ts';
 // Prüfungen der Logik ohne App: `npm test`
 import assert from 'node:assert/strict';
 import { addDays, dayKey, weekday } from '../src/logic/date.ts';
@@ -339,3 +340,19 @@ ok('Level: nie zurück (Bestandsschutz nach neuer Punkte-Regel)', () => {
   assert.equal(levelOf({ ...s, firsts: {} }).level, 1);
 });
 
+
+ok('Adventskalender: Türchen, Nachholen, Januar, Abgleich', () => {
+  assert.equal(ADVENT.length, 24);
+  assert.deepEqual([...ADVENT_GRID].sort((a, b) => a - b), Array.from({ length: 24 }, (_, i) => i + 1));
+  assert.equal(adventVisible('2026-11-30'), false);
+  assert.equal(adventUnlocked('2026-12-02'), 2);
+  assert.equal(adventUnlocked('2026-12-28'), 24);
+  assert.equal(adventVisible('2027-01-06'), true); assert.equal(adventVisible('2027-01-07'), false);
+  assert.equal(adventYear('2027-01-03'), 2026); assert.equal(adventUnlocked('2027-01-03'), 24);
+  assert.equal(adventWaiting({}, '2026-12-05'), 5);
+  assert.equal(adventWaiting({ [adventKey(2026, 1)]: 1, [adventKey(2026, 5)]: 2 }, '2026-12-05'), 3);
+  assert.equal(adventWaiting({ [adventKey(2025, 1)]: 1 }, '2026-12-01'), 1); // letztes Jahr zählt nicht
+  assert.equal(adventWaiting({}, '2026-07-01'), 0);
+  const m = mergeState({ ...base(), advent: { [adventKey(2026, 1)]: 5 } }, { ...base(), advent: { [adventKey(2026, 1)]: 3, [adventKey(2026, 2)]: 9 } });
+  assert.deepEqual(m.advent, { '2026-01': 3, '2026-02': 9 });
+});

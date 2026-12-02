@@ -82,6 +82,7 @@ function normalize(raw: unknown): AppState {
     // Beim ersten Start mit dieser Version: alles schon Erreichte gilt als verkündet (keine Flut von Meldungen)
     ...wolfV5(r.firsts || {}, r.celebrated || { ...(r.firsts || {}) }),
     visits: r.visits || {},
+    advent: r.advent || {},
     startedAt: r.startedAt ?? (Object.values(r.firsts || {}).filter((v) => v > 1e12).sort((a, b) => a - b)[0] || Date.now()),
   } as AppState;
 }
@@ -111,6 +112,7 @@ type Store = {
   wearOutfit: (hero: 'lyra' | 'kael', id: string) => void;
   celebrate: (key: string) => void;
   visit: (day: string) => void;
+  openDoor: (key: string) => void;
   resetAll: () => void;
   setEntry: (day: string, patch: Partial<Omit<JournalEntry, 'day' | 'mt'>>) => void;
   saveGoal: (g: Omit<Goal, 'id' | 'createdAt' | 'mt' | 'reachedAt'> & { id?: string }) => void;
@@ -261,6 +263,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           if (key.startsWith('lv:')) for (const k of Object.keys(s.firsts)) if (k.startsWith('lv:') && Number(k.slice(3)) <= Number(key.slice(3))) c[k] = c[k] ?? now;
           return { ...s, celebrated: c };
         }),
+      openDoor: (key) => {
+        if (state.advent?.[key] !== undefined) return;
+        update((s) => (s.advent?.[key] !== undefined ? s : { ...s, advent: { ...(s.advent || {}), [key]: Date.now() } }));
+      },
       visit: (day) => {
         if (state.visits[day] !== undefined) return;
         update((s) => (s.visits[day] !== undefined ? s : { ...s, visits: { ...s.visits, [day]: Date.now() } }));

@@ -142,7 +142,12 @@ export const MENTOR_POSE = {
   gift: require('../../assets/img/chars/mentor-geschenk.webp'),
   joy: require('../../assets/img/chars/mentor-freut-sich.webp'),
 };
-export const CHEER = require('../../assets/img/chars/cheer.webp');
+export const CHEER = require('../../assets/img/chars/cheer.webp'); // Lyra und Kael älter (ab dem Jungwolf)
+// Jubelbild mit Lyra 12 und Kael 14 (Prompt J1) – solange es fehlt, das ältere Bild.
+// Wenn es da ist: assets/img/chars/cheer-jung.webp anlegen und die Zeile auf require(...) umstellen.
+export const CHEER_YOUNG: number = CHEER;
+/** Wie die Treppenbilder: Welpe und großer Welpe = die Kinder jung, ab dem Jungwolf = älter. */
+export const cheerFor = (wolfIndex: number) => (wolfIndex < 2 ? CHEER_YOUNG : CHEER);
 export const WOLF_HAPPY = [
   require('../../assets/img/wolf/happy-1.webp'),
   require('../../assets/img/wolf/happy-g.webp'), // Großer Welpe (24.11.2026, Warzen/Punkte wegretuschiert)

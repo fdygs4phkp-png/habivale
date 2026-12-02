@@ -5,6 +5,7 @@ import { addDays, longDateDe } from '../../logic/date.ts';
 import { activeHabits, currentStreak, dueHabits, isDone } from '../../logic/habits.ts';
 import { balances, fillLevel, formatEuro, JARS, openGoals } from '../../logic/money.ts';
 import { xpToday } from '../../logic/progress.ts';
+import { adventDayOf, adventOpened, adventVisible, adventWaiting, adventYear } from '../../logic/advent.ts';
 import { levelOf } from '../../logic/trophies.ts';
 import { FREE_HABIT_LIMIT, habitLimit, PREMIUM_HABIT_LIMIT } from '../../logic/types.ts';
 import { Image } from 'expo-image';
@@ -68,6 +69,27 @@ export default function Today() {
       ) : null}
 
       <MentorEvents />
+      {state.profileName && adventVisible(today) ? (
+        <Card onPress={() => router.push('/advent')} label="Zum Adventskalender" style={{ borderColor: adventWaiting(state.advent, today) ? C.gold : C.line }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <Icon name="gift-outline" size={32} color={C.gold} />
+            <View style={{ flex: 1 }}>
+              <H2>Adventskalender</H2>
+              <P dim>
+                {adventWaiting(state.advent, today) === 0
+                  ? 'Alle Türchen bis heute sind offen. Morgen wartet das nächste.'
+                  : adventWaiting(state.advent, today) === 1
+                    ? adventDayOf(today) && !adventOpened(state.advent, adventYear(today), adventDayOf(today)!)
+                      ? `Türchen ${adventDayOf(today)} wartet auf dich.`
+                      : 'Ein Türchen wartet noch auf dich.'
+                    : `${adventWaiting(state.advent, today)} Türchen warten auf dich.`}
+              </P>
+            </View>
+            <Icon name="chevron-right" color={C.gold} />
+          </View>
+        </Card>
+      ) : null}
+
       {update.latest ? (
         <Card style={{ borderColor: C.mint }}>
           <H2>Neue Version {update.latest}</H2>

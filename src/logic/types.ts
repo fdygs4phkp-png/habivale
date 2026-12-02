@@ -100,6 +100,8 @@ export interface AppState {
   celebrated: Record<string, number>;
   /** Besuche im Hexenhaus: Tag → erster Besuch an dem Tag (je Besuchstag öffnet sich eine Geschichte der Mentorin) */
   visits: Record<DayKey, number>;
+  /** Adventskalender: 'JJJJ-TT' (Türchen) → Zeitpunkt des Öffnens */
+  advent?: Record<string, number>;
   /** Erster Start der App (für „Was davor geschah“: jeden Tag ein Stück) */
   startedAt?: number;
 }
