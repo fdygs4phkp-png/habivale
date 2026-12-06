@@ -263,9 +263,9 @@ export const STORY_INLINE: { img: number; after: number }[][] = [
   [{ img: require('../../assets/img/story/mb1-k2-1.webp'), after: 84 }, { img: require('../../assets/img/story/mb1-k2-2.webp'), after: 87 }],
   [{ img: require('../../assets/img/story/mb1-k3-1.webp'), after: 93 }, { img: require('../../assets/img/story/mb1-k3-2.webp'), after: 136 }, { img: require('../../assets/img/story/mb1-k3-3.webp'), after: 190 }],
   [{ img: require('../../assets/img/story/mb1-k4-1.webp'), after: 94 }, { img: require('../../assets/img/story/mb1-k4-2.webp'), after: 121 }, { img: require('../../assets/img/story/mb1-k4-3.webp'), after: 149 }, { img: require('../../assets/img/story/mb1-k4-4.webp'), after: 176 }, { img: require('../../assets/img/story/mb1-k4-5.webp'), after: 211 }],
-  [{ img: require('../../assets/img/story/mb1-k5-1.webp'), after: 102 }, { img: require('../../assets/img/story/mb1-k5-2.webp'), after: 178 }],
-  [{ img: require('../../assets/img/story/mb1-k6-2.webp'), after: 12 }, { img: require('../../assets/img/story/mb1-k6-3.webp'), after: 82 }, { img: require('../../assets/img/story/mb1-k6-4.webp'), after: 141 }],
-  [{ img: require('../../assets/img/story/mb1-k7-1.webp'), after: 66 }, { img: require('../../assets/img/story/mb1-k7-2.webp'), after: 127 }, { img: require('../../assets/img/story/mb1-k7-3.webp'), after: 180 }, { img: require('../../assets/img/story/mb1-k7-4.webp'), after: 193 }],
+  [{ img: require('../../assets/img/story/mb1-k5-1.webp'), after: 103 }, { img: require('../../assets/img/story/mb1-k5-2.webp'), after: 179 }],
+  [{ img: require('../../assets/img/story/mb1-k6-2.webp'), after: 12 }, { img: require('../../assets/img/story/mb1-k6-3.webp'), after: 84 }, { img: require('../../assets/img/story/mb1-k6-4.webp'), after: 143 }],
+  [{ img: require('../../assets/img/story/mb1-k7-1.webp'), after: 66 }, { img: require('../../assets/img/story/mb1-k7-2.webp'), after: 126 }, { img: require('../../assets/img/story/mb1-k7-3.webp'), after: 181 }, { img: require('../../assets/img/story/mb1-k7-4.webp'), after: 194 }],
   [{ img: require('../../assets/img/story/mb1-k8-1.webp'), after: 17 }, { img: require('../../assets/img/story/mb1-k8-2.webp'), after: 93 }, { img: require('../../assets/img/story/mb1-k8-3.webp'), after: 121 }],
 ];
 
