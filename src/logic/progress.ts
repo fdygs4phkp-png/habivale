@@ -46,7 +46,7 @@ export function levelInfo(xp: number): { level: number; from: number; to: number
 export const WOLF_STAGES = [
   // Seit 0.16.0 wächst er langsamer und bleibt länger ein Welpe (Wunsch der Nutzerin); neue Stufe „Großer Welpe“
   // nom = „ein …“, dat = „bis zum …“
-  { key: 'pup', days: 0, name: 'Wolfswelpe', nom: 'Wolfswelpe', dat: 'Wolfswelpen' },
+  { key: 'pup', days: 0, name: 'Kleiner Welpe', nom: 'kleiner Welpe', dat: 'kleinen Welpen' },
   { key: 'bigpup', days: 45, name: 'Großer Welpe', nom: 'großer Welpe', dat: 'großen Welpen' },
   { key: 'young', days: 120, name: 'Jungwolf', nom: 'Jungwolf', dat: 'Jungwolf' },
   { key: 'adult', days: 300, name: 'Erwachsener Wolf', nom: 'erwachsener Wolf', dat: 'erwachsenen Wolf' },
