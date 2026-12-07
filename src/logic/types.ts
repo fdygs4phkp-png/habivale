@@ -183,6 +183,8 @@ export interface DiaryInfo {
   kind: 'guided' | 'free';
   format: 'p' | 'l';
   since: number;
+  /** Farbe des Covers (fehlt bei alten Tagebüchern = Nachtblau). */
+  color?: 'navy' | 'violet' | 'green';
 }
 
 export const LIFE_AREAS = ['school', 'friends', 'family', 'health', 'joy', 'money'] as const;

@@ -109,7 +109,7 @@ export function errorText(e: unknown): string {
     if (/is_parent/.test(e.message)) return 'Auf diesem Gerät ist schon ein Elternkonto angemeldet.';
     if (/adult_only/.test(e.message)) return 'Eine Familie kann nur ein Erwachsenen-Konto gründen.';
     if (/inbox_full/.test(e.message)) return 'Dein Kind hat noch viele ungelesene Nachrichten. Bitte warte, bis es sie angesehen hat.';
-    if (/too_many_children/.test(e.message)) return 'Mehr als acht Kinderprofile gehen nicht.';
+    if (/too_many_children/.test(e.message)) return 'Mehr als fünf Kinderprofile gehen nicht.';
     if (e.status === 400) return 'E-Mail oder Passwort stimmt nicht.';
     return e.message;
   }

@@ -1,0 +1,17 @@
+{
+  "name": "Habivale",
+  "short_name": "Habivale",
+  "start_url": "/habivale/",
+  "scope": "/habivale/",
+  "display": "standalone",
+  "background_color": "#0E1630",
+  "theme_color": "#0E1630",
+  "icons": [
+    {
+      "src": "/habivale/icon.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

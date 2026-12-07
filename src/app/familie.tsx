@@ -16,6 +16,8 @@ import { parseEuro } from '../logic/money.ts';
 import { WD_SHORT_DE } from '../logic/date.ts';
 import { C, F, JAR_COLOR, JAR_NAME } from '../ui/theme';
 
+// Höchstzahl der Kinderprofile je Familie (Server: family_add_child, Migration family_max_children_5).
+const MAX_CHILDREN = 5;
 const STAGE_NAME = { kind: 'Kinder-Modus (8–11)', jugend: 'Jugend-Modus (12–15)', erwachsen: 'ab 16' } as const;
 const YEAR = new Date().getFullYear();
 const YEARS = Array.from({ length: 11 }, (_, i) => YEAR - 18 + i); // 18 bis 8 Jahre
@@ -329,7 +331,7 @@ export default function Family() {
               <Button title="Abbrechen" kind="ghost" onPress={() => setAdding(false)} />
             </Card>
           ) : (
-            <Button title="Kind hinzufügen" icon="account-plus-outline" onPress={() => setAdding(true)} />
+            fam.children.length >= MAX_CHILDREN ? <P dim>Zu einer Familie gehören bis zu {MAX_CHILDREN} Kinderprofile.</P> : <Button title="Kind hinzufügen" icon="account-plus-outline" onPress={() => setAdding(true)} />
           )}
           <Button title="Aktualisieren" kind="ghost" icon="refresh" onPress={reload} disabled={busy} />
         </>

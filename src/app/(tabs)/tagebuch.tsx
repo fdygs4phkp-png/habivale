@@ -7,8 +7,8 @@ import { dueHabits, isDone } from '../../logic/habits.ts';
 import { AREA_ICON, AREA_NAME, emptyEntry, goalProgress, weekDays, weekStart, weekSummary } from '../../logic/journal.ts';
 import { newId, useStore } from '../../state/store';
 import { LIFE_AREAS, type Goal, type LifeArea, type Mood } from '../../logic/types.ts';
-import { DIARY_COVER, DIARY_STICKERS, IMG, MOOD_IMG } from '../../ui/images';
-import { ask, Bar, Button, Card, Chip, Field, Grid, H2, Icon, P, PlaceholderNote, Screen, Sheet, useLayout } from '../../ui/kit';
+import { COVER_RATIO, DIARY_COLORS, DIARY_COVER, DIARY_STICKERS, IMG, MOOD_IMG, type DiaryColor } from '../../ui/images';
+import { ask, Bar, Button, Card, Chip, Field, Grid, H2, Icon, P, Screen, Sheet, useLayout } from '../../ui/kit';
 import { C, F } from '../../ui/theme';
 import { useMode } from '../../ui/mode';
 
@@ -61,18 +61,18 @@ function DiaryCover({ onOpen }: { onOpen: () => void }) {
   const d = state.diary!;
   const land = d.format === 'l';
   const w = Math.min(width - 32, land ? (tablet ? 760 : 520) : tablet ? 460 : 320);
-  const h = land ? w * (752 / 1000) : w * (900 / 556);
+  const h = w * COVER_RATIO[d.format];
+  const color: DiaryColor = d.color ?? 'navy';
   const year = new Date().getFullYear();
   return (
     <Screen gear title="Tagebuch" sub="Antippen zum Aufschlagen">
       <Pressable onPress={onOpen} accessibilityRole="button" accessibilityLabel="Tagebuch aufschlagen" style={{ alignSelf: 'center', width: w, height: h }}>
-        <Image source={DIARY_COVER[d.format]} style={{ width: w, height: h, borderRadius: 8 }} contentFit="contain" />
-        <View style={[s.coverBand, land ? { top: h * 0.72, height: h * 0.16 } : { top: h * 0.74, height: h * 0.14 }]}>
+        <Image source={DIARY_COVER[color][d.format]} style={{ width: w, height: h }} contentFit="contain" accessibilityLabel={`Tagebuch-Cover ${DIARY_COLORS.find((c) => c.v === color)?.name}`} />
+        <View style={[s.coverBand, land ? { top: h * 0.595, height: h * 0.185 } : { top: h * 0.615, height: h * 0.18 }]}>
           <Text style={[s.coverTitle, { fontSize: Math.max(18, w * 0.07) }]} numberOfLines={1}>{state.profileName ? `${state.profileName}s Tagebuch` : 'Mein Tagebuch'}</Text>
           <Text style={[s.coverYear, { fontSize: Math.max(13, w * 0.045) }]}>{year}</Text>
         </View>
       </Pressable>
-      <PlaceholderNote text="Cover vorerst aus der Lebensrad-App geliehen" />
       <Card>
         <H2>Dein Tagebuch</H2>
         <P dim>{d.kind === 'guided' ? 'Geführt: jeden Tag ein paar Fragen.' : 'Leer: jeden Tag eine freie Seite.'} {land ? 'Querformat.' : 'Hochformat.'}</P>
@@ -81,6 +81,11 @@ function DiaryCover({ onOpen }: { onOpen: () => void }) {
           <Chip title="Leer" on={d.kind === 'free'} onPress={() => setDiary({ ...d, kind: 'free' })} />
           <Chip title="Hochformat" on={!land} onPress={() => setDiary({ ...d, format: 'p' })} />
           <Chip title="Querformat" on={land} onPress={() => setDiary({ ...d, format: 'l' })} />
+        </View>
+        <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+          {DIARY_COLORS.map((c) => (
+            <Chip key={c.v} title={c.name} on={color === c.v} onPress={() => setDiary({ ...d, color: c.v })} />
+          ))}
         </View>
         <P dim>Was du schon geschrieben hast, bleibt immer erhalten – auch wenn du die Art wechselst.</P>
       </Card>
@@ -93,18 +98,24 @@ function DiarySetup() {
   const { tablet } = useLayout();
   const [kind, setKind] = useState<'guided' | 'free'>('guided');
   const [format, setFormat] = useState<'p' | 'l'>('p');
+  const [color, setColor] = useState<DiaryColor>('navy');
   const hP = tablet ? 240 : 150;
   return (
     <Screen gear title="Dein Tagebuch" sub="Such dir aus, wie es sein soll">
       <View style={{ flexDirection: 'row', gap: 16, justifyContent: 'center', alignItems: 'flex-end' }}>
         <Pressable onPress={() => setFormat('p')} accessibilityRole="radio" aria-checked={format === 'p'} style={[s.pickCover, format === 'p' && s.pickOn]}>
-          <Image source={DIARY_COVER.p} style={{ width: hP * (556 / 900), height: hP }} contentFit="contain" />
+          <Image source={DIARY_COVER[color].p} style={{ width: hP / COVER_RATIO.p, height: hP }} contentFit="contain" />
           <Text style={s.pickText}>Hochformat</Text>
         </Pressable>
         <Pressable onPress={() => setFormat('l')} accessibilityRole="radio" aria-checked={format === 'l'} style={[s.pickCover, format === 'l' && s.pickOn]}>
-          <Image source={DIARY_COVER.l} style={{ width: hP * 1.0, height: hP * 0.752 }} contentFit="contain" />
+          <Image source={DIARY_COVER[color].l} style={{ width: hP, height: hP * COVER_RATIO.l }} contentFit="contain" />
           <Text style={s.pickText}>Querformat</Text>
         </Pressable>
+      </View>
+      <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
+        {DIARY_COLORS.map((c) => (
+          <Chip key={c.v} title={c.name} on={color === c.v} onPress={() => setColor(c.v)} />
+        ))}
       </View>
       <Card>
         <H2>Welche Art Tagebuch?</H2>
@@ -122,7 +133,7 @@ function DiarySetup() {
             <P dim>Jeden Tag eine freie Seite – für alles, was du aufschreiben möchtest. Mit Stickern.</P>
           </View>
         </Pressable>
-        <Button title="Tagebuch anlegen" icon="book-plus-outline" onPress={() => setDiary({ kind, format, since: Date.now() })} />
+        <Button title="Tagebuch anlegen" icon="book-plus-outline" onPress={() => setDiary({ kind, format, color, since: Date.now() })} />
         <P dim>Du kannst die Art später jederzeit wechseln.</P>
       </Card>
     </Screen>
@@ -194,14 +205,13 @@ function PremiumPreview() {
     <Screen gear title="Tagebuch" sub="Gehört zu Premium">
       <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 12 }}>
         {IMG.covers.map((c, i) => (
-          <Image key={i} source={c} style={{ width: h * 0.72, height: h, borderRadius: 6 }} contentFit="cover" accessibilityLabel="Tagebuch" />
+          <Image key={i} source={c} style={{ width: h / COVER_RATIO.p, height: h }} contentFit="contain" accessibilityLabel="Tagebuch" />
         ))}
       </View>
-      <PlaceholderNote text="Platzhalter – Tagebücher aus der Lebensrad-App geliehen" />
       <Card>
         <H2>Dein Tagebuch</H2>
         <P>Jeden Tag ein paar Fragen, deine Ziele mit kleinen Schritten und ein Rückblick auf deine Woche. Dein Tagebuch bleibt immer privat.</P>
-        <P dim>In der Testversion kannst du Premium in den Einstellungen einschalten.</P>
+        <P dim>Premium schaltest du mit einem Premium-Code frei: unter Einstellungen → Premium. Dafür brauchst du ein Konto.</P>
         <Button title="Zu den Einstellungen" kind="ghost" icon="cog-outline" onPress={() => router.push('/einstellungen')} />
       </Card>
     </Screen>

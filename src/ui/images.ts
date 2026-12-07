@@ -46,9 +46,9 @@ export const IMG = {
     require('../../assets/img/scene/story-4-einzug.webp'),
   ],
   covers: [
-    require('../../assets/img/leih/covers-navy-p.webp'),
-    require('../../assets/img/leih/covers-violet-p.webp'),
-    require('../../assets/img/leih/covers-green-p.webp'),
+    require('../../assets/img/tagebuch/cover-navy-p.webp'),
+    require('../../assets/img/tagebuch/cover-violet-p.webp'),
+    require('../../assets/img/tagebuch/cover-green-p.webp'),
   ],
 };
 
@@ -285,11 +285,20 @@ export const JAR_IMG: Record<'save' | 'spend' | 'share', number[]> = {
   share: [require('../../assets/img/jars/jar-share-7-0.webp'), require('../../assets/img/jars/jar-share-7-1.webp'), require('../../assets/img/jars/jar-share-7-2.webp'), require('../../assets/img/jars/jar-share-7-3.webp'), require('../../assets/img/jars/jar-share-7-4.webp'), require('../../assets/img/jars/jar-share-7-5.webp'), require('../../assets/img/jars/jar-share-7-6.webp')],
 };
 
-/** Tagebuch-Cover (vorerst aus A Mystery World der Lebensrad-App geliehen: blau-lila Low-Poly mit Lotus). */
-export const DIARY_COVER = {
-  p: require('../../assets/img/leih/covers-navy-p.webp'),
-  l: require('../../assets/img/leih/covers-navy-l.webp'),
+/** Tagebuch-Cover: Habivale-eigene (Wolf im Mond, Nachtblau/Violett/Waldgrün, hoch 720×972 / quer 960×720, seit 0.29.0). */
+export type DiaryColor = 'navy' | 'violet' | 'green';
+export const DIARY_COLORS: { v: DiaryColor; name: string }[] = [
+  { v: 'navy', name: 'Nachtblau' },
+  { v: 'violet', name: 'Violett' },
+  { v: 'green', name: 'Waldgrün' },
+];
+export const DIARY_COVER: Record<DiaryColor, { p: number; l: number }> = {
+  navy: { p: require('../../assets/img/tagebuch/cover-navy-p.webp'), l: require('../../assets/img/tagebuch/cover-navy-l.webp') },
+  violet: { p: require('../../assets/img/tagebuch/cover-violet-p.webp'), l: require('../../assets/img/tagebuch/cover-violet-l.webp') },
+  green: { p: require('../../assets/img/tagebuch/cover-green-p.webp'), l: require('../../assets/img/tagebuch/cover-green-l.webp') },
 };
+/** Seitenverhältnis (Höhe/Breite) und Lage des Namensschilds auf den Covern. */
+export const COVER_RATIO = { p: 972 / 720, l: 720 / 960 };
 
 /** Sticker fürs Tagebuch. */
 export const DIARY_STICKERS: Record<string, number> = {

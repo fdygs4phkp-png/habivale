@@ -15,7 +15,9 @@ import { C, F } from '../../ui/theme';
 
 export default function Adventure() {
   const { state, setHero, today } = useStore();
-  const { tablet } = useLayout();
+  const { tablet, width, maxW } = useLayout();
+  // Schrift der Stufen-Zeile passt sich der Spaltenbreite an, damit „Erwachsener“ nie über die Spalte hinausragt
+  const stageFont = Math.max(10, Math.min(13, ((Math.min(width, maxW) - 80) / 5) / 6.4));
   const lv = levelOf(state);
   const xp = lv.xp;
   const w0 = wolfStage(state.habits, state.done, keptWolf(state));
@@ -100,9 +102,11 @@ export default function Adventure() {
         <View style={s.stages}>
           {WOLF_STAGES.map((st, i) => (
             <View key={st.key} style={[s.stage, i > w.index && { opacity: 0.35 }]}>
-              <Image source={IMG.wolfSit[i]} style={{ width: '100%', height: tablet ? 120 : 70 }} contentFit="contain" />
-              <Text style={s.stageName}>{st.name}</Text>
-              <Text style={s.stageDays}>{st.days ? `ab ${st.days} Tagen` : 'Start'}</Text>
+              <View style={{ width: '100%', height: tablet ? 130 : 100, justifyContent: 'flex-end' }}>
+                <Image source={IMG.wolfSit[i]} style={{ width: '100%', height: (tablet ? 130 : 100) * WOLF_SIZE[i] }} contentFit="contain" contentPosition="bottom" />
+              </View>
+              <Text style={[s.stageName, { fontSize: stageFont, lineHeight: stageFont * 1.25, height: stageFont * 2.5 }]}>{st.name.replace(' ', '\n')}</Text>
+              <Text style={[s.stageDays, { fontSize: stageFont - 1, lineHeight: (stageFont - 1) * 1.3 }]}>{st.days ? `ab ${st.days}\nTagen` : 'Start\n '}</Text>
               {i > 0 && !premium ? <Icon name="lock-outline" size={16} color={C.dim} /> : null}
             </View>
           ))}
@@ -196,6 +200,9 @@ function StoryLane({ lane, title, intro, label }: { lane: Lane; title: string; i
   );
 }
 
+/** Größe der Wolfsbilder in der Stufen-Zeile: vom kleinen Welpen bis zum legendären Wolf deutlich abgestuft, alle auf einer Linie. */
+const WOLF_SIZE = [0.4, 0.56, 0.72, 0.87, 1];
+
 const s = StyleSheet.create({
   key: { width: '100%', aspectRatio: 3 / 2, borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: C.goldDim, backgroundColor: C.card },
   heroPic: { width: 110, height: 190, alignItems: 'center', justifyContent: 'flex-end' },
@@ -208,7 +215,7 @@ const s = StyleSheet.create({
   char: { flex: 1, alignItems: 'center', backgroundColor: C.card, borderRadius: 16, borderWidth: 1, borderColor: C.line, paddingVertical: 10, paddingHorizontal: 6, gap: 2 },
   charName: { fontFamily: F.title, fontSize: 16, color: C.gold, textAlign: 'center' },
   charText: { fontFamily: F.text, fontSize: 13, color: C.dim, textAlign: 'center' },
-  stages: { flexDirection: 'row', alignItems: 'flex-end', gap: 6 },
+  stages: { flexDirection: 'row', alignItems: 'flex-start', gap: 4 },
   stage: { flex: 1, alignItems: 'center', gap: 2 },
   stageName: { fontFamily: F.bold, fontSize: 13, color: C.text, textAlign: 'center' },
   storyPic: { width: '100%', aspectRatio: 16 / 9, borderRadius: 12, marginVertical: 6 },
