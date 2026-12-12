@@ -263,7 +263,7 @@ export const STORY_INLINE: { img: number; after: number }[][] = [
   [{ img: require('../../assets/img/story/mb1-k2-1.webp'), after: 88 }, { img: require('../../assets/img/story/mb1-k2-2.webp'), after: 91 }],
   [{ img: require('../../assets/img/story/mb1-k3-1.webp'), after: 93 }, { img: require('../../assets/img/story/mb1-k3-2.webp'), after: 136 }, { img: require('../../assets/img/story/mb1-k3-3.webp'), after: 190 }],
   [{ img: require('../../assets/img/story/mb1-k4-1.webp'), after: 99 }, { img: require('../../assets/img/story/mb1-k4-2.webp'), after: 126 }, { img: require('../../assets/img/story/mb1-k4-3.webp'), after: 154 }, { img: require('../../assets/img/story/mb1-k4-4.webp'), after: 181 }, { img: require('../../assets/img/story/mb1-k4-5.webp'), after: 216 }],
-  [{ img: require('../../assets/img/story/mb1-k5-1.webp'), after: 103 }, { img: require('../../assets/img/story/mb1-k5-2.webp'), after: 191 }],
+  [{ img: require('../../assets/img/story/mb1-k5-1.webp'), after: 103 }, { img: require('../../assets/img/story/mb1-k5-2.webp'), after: 193 }],
   [{ img: require('../../assets/img/story/mb1-k6-2.webp'), after: 12 }, { img: require('../../assets/img/story/mb1-k6-3.webp'), after: 84 }, { img: require('../../assets/img/story/mb1-k6-4.webp'), after: 143 }],
   [{ img: require('../../assets/img/story/mb1-k7-1.webp'), after: 66 }, { img: require('../../assets/img/story/mb1-k7-2.webp'), after: 126 }, { img: require('../../assets/img/story/mb1-k7-3.webp'), after: 181 }, { img: require('../../assets/img/story/mb1-k7-4.webp'), after: 203 }],
   [{ img: require('../../assets/img/story/mb1-k8-1.webp'), after: 17 }, { img: require('../../assets/img/story/mb1-k8-2.webp'), after: 93 }, { img: require('../../assets/img/story/mb1-k8-3.webp'), after: 121 }],
