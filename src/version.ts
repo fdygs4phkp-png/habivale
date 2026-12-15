@@ -1,2 +1,2 @@
 // Bei jeder Änderung erhöhen (steht unten auf der Heute-Seite).
-export const APP_VERSION = '0.30.4';
+export const APP_VERSION = '0.31.0';
