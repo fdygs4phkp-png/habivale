@@ -257,10 +257,12 @@ export const STORY_IMG = [
   require('../../assets/img/story/mb1-k10.webp'),
   require('../../assets/img/story/mb1-k11.webp'),
   require('../../assets/img/refuge/witch-innen.webp'),
+  require('../../assets/img/story/mb1-k11.webp'),
+  require('../../assets/img/story/mb1-k4-3.webp'),
 ];
 /** Alle Kapitel 1–7 haben eigene Bilder (25.11.2026): Kopfbild 5 = der runde Stein, 6 = „Besiegt von einem Stiefel“, 7 = die alte Hütte am Bach. */
-/** Kapitel 9–12 (15.12.2026): 9 = Fenrir und das Blatt (K9a), 10 = Rauch in der Hütte (K10a). Übergang: 11 = K10f „Der erste Schnee“ (Ende von Kap. 10), 12 = Ylvas Stube. */
-export const STORY_IMG_MISSING = [false, false, false, false, false, false, false, false, false, false, true, true];
+/** Kapitel 9–12 (15.12.2026): 9 = Fenrir und das Blatt (K9a), 10 = Rauch in der Hütte (K10a). Übergang: 11 = K10f „Der erste Schnee“ (Ende von Kap. 10), 12 = Ylvas Stube; 13 = verschneite Hütte (wie 11), 14 = Seehain am See (K4). Winterbilder mit Kranz passen nicht (Kap. 13/14 nach den Rauhnächten). */
+export const STORY_IMG_MISSING = [false, false, false, false, false, false, false, false, false, false, true, true, true, true];
 /** Bilder mitten im Kapitel (Index wie STORY_CHAPTERS): erscheinen nach dem Absatz `after` (0-basiert, über alle Teile des Kapitels gezählt).
  *  Erzeugt von `HABIVALE/Habivale-Skripte/app_geschichte_aus_buch.py`. */
 export const STORY_INLINE: { img: number; after: number }[][] = [
@@ -274,6 +276,8 @@ export const STORY_INLINE: { img: number; after: number }[][] = [
   [{ img: require('../../assets/img/story/mb1-k8-1.webp'), after: 17 }, { img: require('../../assets/img/story/mb1-k8-2.webp'), after: 93 }, { img: require('../../assets/img/story/mb1-k8-3.webp'), after: 121 }],
   [{ img: require('../../assets/img/story/mb1-k9-1.webp'), after: 60 }, { img: require('../../assets/img/story/mb1-k9-2.webp'), after: 88 }, { img: require('../../assets/img/story/mb1-k9-3.webp'), after: 120 }, { img: require('../../assets/img/story/mb1-k9-4.webp'), after: 145 }],
   [{ img: require('../../assets/img/story/mb1-k10-1.webp'), after: 76 }, { img: require('../../assets/img/story/mb1-k10-2.webp'), after: 99 }, { img: require('../../assets/img/story/mb1-k10-3.webp'), after: 116 }, { img: require('../../assets/img/story/mb1-k10-4.webp'), after: 175 }],
+  [],
+  [],
   [],
   [],
 ];
