@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { shortDateDe } from '../logic/date.ts';
 import { lessonsFor, lessonsOpen, type Lesson } from '../logic/lessons.ts';
 import { dayKey } from '../logic/date.ts';
-import { allocate, balances, fillLevel, formatEuro, isValidSplit, JARS, monthSummary, openGoals, parseEuro, splitCents, wishDaysLeft, wishDue } from '../logic/money.ts';
+import { allocate, balances, fillLevel, formatEuro, isValidSplit, JARS, droppedWishes, monthSummary, openGoals, parseEuro, splitCents, wishDaysLeft, wishDue, wishPraise } from '../logic/money.ts';
 import { FREE_SAVINGS_GOALS, MAX_SAVINGS_GOALS, type Jar, type MoneyEntry, type SavingsGoal } from '../logic/types.ts';
 import { useMode } from '../ui/mode';
 import { Image } from 'expo-image';
@@ -14,7 +14,7 @@ import { ask, Bar, Button, Card, Chip, Field, Grid, H2, Icon, P, PlaceholderNote
 import { C, F, JAR_COLOR, JAR_NAME } from '../ui/theme';
 import { jarPic } from '../ui/images';
 
-type Mode = null | 'allowance' | 'spend' | 'share' | 'move' | 'goal' | 'split';
+type Mode = null | 'allowance' | 'spend' | 'share' | 'move' | 'goal' | 'split' | 'wish';
 
 export default function Money() {
   const store = useStore();
@@ -57,6 +57,11 @@ export default function Money() {
       return close();
     }
     if (!cents) return;
+    if (mode === 'wish') {
+      store.addWish(note.trim() || 'Mein Wunsch', cents);
+      close();
+      return tell('Auf der Wunschliste', 'In einer Woche fragt dich Habivale, ob dir der Wunsch noch wichtig ist.');
+    }
     let okay = true;
     if (mode === 'allowance') store.addAllowance(cents, note.trim());
     else if (mode === 'spend') okay = store.addSpend(cents, note.trim(), need);
@@ -79,6 +84,8 @@ export default function Money() {
   const canAddGoal = open_.length < (premium ? MAX_SAVINGS_GOALS : FREE_SAVINGS_GOALS);
   const dueWishes = m.wishes.filter((w) => wishDue(w, store.today));
   const waiting = m.wishes.filter((w) => !w.answer && !wishDue(w, store.today));
+  const dropped = droppedWishes(m.wishes);
+  const praise = wishPraise(m.wishes, store.today);
   const ms = monthSummary(m.entries, month);
   const editGoal = (g: SavingsGoal) => {
     open('goal');
@@ -133,7 +140,7 @@ export default function Money() {
           <P>Ist dir „{w.name}“ ({formatEuro(w.cents)}) noch wichtig?</P>
           <Button title="Ja – ich kaufe es" onPress={() => { store.answerWish(w.id, 'buy'); open('spend'); setAmount((w.cents / 100).toString().replace('.', ',')); setNote(w.name); setNeed('want'); }} />
           <Button title="Ja – ich spare darauf" kind="ghost" disabled={!canAddGoal} onPress={() => { store.answerWish(w.id, 'goal'); store.saveSavingsGoal({ name: w.name, icon: 'gift-outline', cents: w.cents }); }} />
-          <Button title="Nicht mehr so wichtig" kind="ghost" onPress={() => store.answerWish(w.id, 'no')} />
+          <Button title="Nicht mehr so wichtig" kind="ghost" onPress={() => { store.answerWish(w.id, 'no'); tell('Gut gewartet!', `Du hast gemerkt, dass du „${w.name}“ gar nicht brauchst. Die ${formatEuro(w.cents)} bleiben in deinem Glas – für etwas, das dir wirklich wichtig ist.`); }} />
           <P dim>Gut gemacht, dass du gewartet hast!</P>
         </Card>
       ))}
@@ -176,17 +183,31 @@ export default function Money() {
 
       {premium ? (
         <>
-          {waiting.length ? (
-            <Card>
-              <H2>Meine Wunschliste</H2>
-              {waiting.map((w) => (
+          <Card>
+            <H2>Meine Wunschliste</H2>
+            {waiting.map((w) => (
+              <View key={w.id} style={s.entry}>
+                <Icon name="timer-sand" color={C.lavender} />
+                <Text style={[s.entryText, { flex: 1 }]}>{w.name} · {formatEuro(w.cents)}</Text>
+                <Text style={s.entryDate}>noch {wishDaysLeft(w, store.today)} {wishDaysLeft(w, store.today) === 1 ? 'Tag' : 'Tage'}</Text>
+              </View>
+            ))}
+            <P dim>{waiting.length ? 'Nach einer Woche fragt dich Habivale, ob dir der Wunsch noch wichtig ist.' : 'Du wünschst dir etwas? Schreib es mit Preis auf und warte eine Woche. Dann fragt dich Habivale, ob es dir noch wichtig ist.'}</P>
+            <Button title="Wunsch aufschreiben" kind="ghost" icon="plus" onPress={() => open('wish')} />
+          </Card>
+
+          {praise ? (
+            <Card style={{ borderColor: C.mint }}>
+              <H2>Verworfene Wünsche</H2>
+              <P>{praise.text}</P>
+              {dropped.slice(0, 10).map((w) => (
                 <View key={w.id} style={s.entry}>
-                  <Icon name="timer-sand" color={C.lavender} />
-                  <Text style={[s.entryText, { flex: 1 }]}>{w.name} · {formatEuro(w.cents)}</Text>
-                  <Text style={s.entryDate}>noch {wishDaysLeft(w, store.today)} {wishDaysLeft(w, store.today) === 1 ? 'Tag' : 'Tage'}</Text>
+                  <Icon name="check-circle-outline" color={C.mint} />
+                  <Text style={[s.entryText, { flex: 1 }]}>{w.name}</Text>
+                  <Text style={s.entryDate}>{formatEuro(w.cents)}</Text>
                 </View>
               ))}
-              <P dim>Nach einer Woche fragt dich Habivale, ob dir der Wunsch noch wichtig ist.</P>
+              {dropped.length > 10 ? <P dim>… und {dropped.length - 10} weitere</P> : null}
             </Card>
           ) : null}
 
@@ -249,7 +270,7 @@ export default function Money() {
 
       <P dim style={{ textAlign: 'center', marginTop: 6 }}>Habivale ist nur ein Tracker: kein echtes Geld, keine Bankverbindung.</P>
 
-      <Sheet visible={mode !== null} onClose={close} title={mode === 'allowance' ? 'Taschengeld eintragen' : mode === 'spend' ? 'Ausgeben' : mode === 'share' ? 'Teilen' : mode === 'move' ? 'Umbuchen' : mode === 'goal' ? 'Sparziel' : 'Aufteilung'}>
+      <Sheet visible={mode !== null} onClose={close} title={mode === 'allowance' ? 'Taschengeld eintragen' : mode === 'spend' ? 'Ausgeben' : mode === 'share' ? 'Teilen' : mode === 'move' ? 'Umbuchen' : mode === 'goal' ? 'Sparziel' : mode === 'wish' ? 'Wunsch aufschreiben' : 'Aufteilung'}>
         {mode === 'split' ? (
           <>
             {JARS.map((j) => (
@@ -278,7 +299,8 @@ export default function Money() {
                 </View>
               </>
             ) : null}
-            <Field label={mode === 'goal' ? 'Zielbetrag in €' : 'Betrag in €'} value={amount} onChangeText={setAmount} keyboardType="decimal-pad" placeholder="z. B. 2,50" autoFocus={mode !== 'goal'} />
+            {mode === 'wish' ? <Field label="Was wünschst du dir?" value={note} onChangeText={setNote} maxLength={40} placeholder="z. B. Lego-Pferd" autoFocus /> : null}
+            <Field label={mode === 'goal' ? 'Zielbetrag in €' : mode === 'wish' ? 'Was kostet es ungefähr? (in €)' : 'Betrag in €'} value={amount} onChangeText={setAmount} keyboardType="decimal-pad" placeholder="z. B. 2,50" autoFocus={mode !== 'goal' && mode !== 'wish'} />
             {mode === 'move' ? (
               <>
                 <P dim>Von</P>
@@ -287,7 +309,7 @@ export default function Money() {
                 <View style={s.row}>{JARS.map((j) => <Chip key={j} title={JAR_NAME[j]} color={JAR_COLOR[j]} on={to === j} onPress={() => setTo(j)} />)}</View>
               </>
             ) : null}
-            {mode !== 'goal' ? (
+            {mode !== 'goal' && mode !== 'wish' ? (
               <Field
                 label={mode === 'allowance' ? 'Von wem? (freiwillig)' : mode === 'spend' ? 'Wofür?' : mode === 'share' ? 'Für wen oder wofür?' : 'Warum buchst du um?'}
                 value={note}
@@ -314,7 +336,8 @@ export default function Money() {
               </View>
             ) : null}
             {amount && !cents ? <P style={{ color: '#F2A7A0' }}>Bitte einen Betrag wie 2,50 eingeben.</P> : null}
-            <Button title={mode === 'goal' ? 'Ziel speichern' : 'Eintragen'} onPress={submit} disabled={!cents} />
+            {mode === 'wish' ? <P dim>In einer Woche fragt dich Habivale, ob dir der Wunsch noch wichtig ist.</P> : null}
+            <Button title={mode === 'goal' ? 'Ziel speichern' : mode === 'wish' ? 'Auf die Wunschliste' : 'Eintragen'} onPress={submit} disabled={!cents} />
             {mode === 'spend' && premium ? (
               <Button
                 title="Lieber eine Woche warten"

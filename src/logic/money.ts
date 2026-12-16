@@ -1,7 +1,7 @@
 // Taschengeld nach der 3-Gläser-Methode. Alle Beträge in Cent (ganze Zahlen).
 // Kein echtes Geld, nie mit Spielwährung vermischt.
 
-import { addDays, daysBetween, type DayKey } from './date.ts';
+import { addDays, dayKey, daysBetween, weekday, type DayKey } from './date.ts';
 import type { AppState, Jar, MoneyEntry, SavingsGoal, Split, Wish } from './types.ts';
 
 export const JARS: Jar[] = ['save', 'spend', 'share'];
@@ -97,6 +97,33 @@ export function wishDaysLeft(w: Wish, today: DayKey): number {
 
 export function newWaitUntil(today: DayKey): DayKey {
   return addDays(today, WAIT_DAYS);
+}
+
+/** Wünsche, die nach der Wartezeit „nicht mehr so wichtig“ waren – neueste zuerst. */
+export function droppedWishes(wishes: Wish[]): Wish[] {
+  return wishes.filter((w) => w.answer === 'no').sort((a, b) => (b.answeredAt ?? 0) - (a.answeredAt ?? 0));
+}
+
+/** Lob-Tage für verworfene Wünsche: jeden Sonntag und am letzten Tag des Monats (Wunsch der Nutzerin, 16.12.2026). */
+export function isWishPraiseDay(today: DayKey): boolean {
+  return weekday(today) === 0 || addDays(today, 1).slice(0, 7) !== today.slice(0, 7);
+}
+
+/** Ylvas Lob für verworfene Wünsche (oder null, wenn es keine gibt). Wörter nach Anzahl. */
+export function wishPraise(wishes: Wish[], today: DayKey): { title: string; text: string; count: number; cents: number } | null {
+  const d = droppedWishes(wishes);
+  if (d.length === 0) return null;
+  const cents = d.reduce((a, w) => a + w.cents, 0);
+  const week = d.filter((w) => w.answeredAt && daysBetween(dayKey(new Date(w.answeredAt)), today) < 7).length;
+  const was = d.length === 1 ? `Einen Wunsch für ${formatEuro(cents)} hast` : `${d.length} Wünsche hast`;
+  const summe = d.length === 1 ? '' : ` – zusammen ${formatEuro(cents)}`;
+  const woche = week > 0 && week < d.length ? ` ${week === 1 ? 'Einer davon war' : week + ' davon waren'} diese Woche.` : '';
+  return {
+    title: 'Gut gewartet!',
+    text: `Guck mal: ${was} du nach einer Woche nicht mehr gebraucht${summe}.${woche} Das hast du toll gemacht! Du hast gelernt, dass nicht jeder Wunsch sofort erfüllt werden muss, und du planst dein Geld klug.`,
+    count: d.length,
+    cents,
+  };
 }
 
 export interface MonthSummary {

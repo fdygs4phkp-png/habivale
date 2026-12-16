@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { addDays, longDateDe } from '../../logic/date.ts';
 import { activeHabits, currentStreak, dueHabits, isDone } from '../../logic/habits.ts';
-import { balances, fillLevel, formatEuro, JARS, openGoals } from '../../logic/money.ts';
+import { balances, fillLevel, formatEuro, isWishPraiseDay, JARS, openGoals, wishPraise } from '../../logic/money.ts';
 import { xpToday } from '../../logic/progress.ts';
 import { adventDayOf, adventOpened, adventVisible, adventWaiting, adventYear } from '../../logic/advent.ts';
 import { levelOf } from '../../logic/trophies.ts';
@@ -222,6 +222,17 @@ export default function Today() {
           ))}
         </View>
       </Card>
+
+      {(() => {
+        // Ylvas Lob für verworfene Wünsche: sonntags und am Monatsende (Wunsch der Nutzerin, 16.12.2026)
+        const praise = isWishPraiseDay(today) ? wishPraise(state.money.wishes, today) : null;
+        return praise ? (
+          <Card onPress={() => router.push('/geld')} label="Verworfene Wünsche ansehen" style={{ borderColor: C.mint }}>
+            <H2>{praise.title}</H2>
+            <P>{praise.text}</P>
+          </Card>
+        ) : null;
+      })()}
 
       <Text style={s.foot}>Testversion {APP_VERSION} · {account.status === 'none' ? 'Deine Daten bleiben nur auf diesem Gerät.' : account.isChild ? 'Verbunden mit deiner Familie, verschlüsselt gesichert.' : 'Verschlüsselt gesichert in deinem Konto.'}</Text>
     </Screen>

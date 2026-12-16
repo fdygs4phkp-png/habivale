@@ -3,7 +3,7 @@
 
 import { activeDays, dueHabits, isDone } from './habits.ts';
 import { daysBetween, type DayKey } from './date.ts';
-import { wishDue } from './money.ts';
+import { isWishPraiseDay, wishDue, wishPraise } from './money.ts';
 import { wolfStage } from './progress.ts';
 import { refugeStage, sceneOf } from './refuge.ts';
 import type { AppState } from './types.ts';
@@ -120,6 +120,8 @@ export function adviceFor(s: AppState, today: DayKey): { title: string; text: st
     return { title: 'Schön, dass du wieder da bist', text: 'Ein paar Tage sind vergangen. Das macht nichts. Dein Wolf hat auf dich gewartet. Fang heute mit einer einzigen Gewohnheit wieder an.' };
   if (s.money.wishes.some((w) => w.answer === null && wishDue(w, today)))
     return { title: 'Eine Woche ist um', text: 'Auf deiner Wunschliste wartet ein Wunsch. Frag dich ehrlich: Willst du ihn noch? Schau bei den drei Gläsern nach.' };
+  const praise = isWishPraiseDay(today) ? wishPraise(s.money.wishes, today) : null;
+  if (praise) return { title: praise.title, text: praise.text };
   const r = refugeStage(s);
   if (r.next && r.toNext > 0 && r.toNext <= 3)
     return { title: 'Bald wächst dein Haus', text: `Noch ${r.toNext} aktive ${r.toNext === 1 ? 'Tag' : 'Tage'}, dann wird aus deinem Zuhause „${r.next.name}“. Ich bin gespannt!` };

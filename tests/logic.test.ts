@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { addDays, dayKey, weekday } from '../src/logic/date.ts';
 import { currentStreak, longestStreak, successRate, toggleDone, isDue, activeDays } from '../src/logic/habits.ts';
 import { totalXp, xpToday, levelInfo, wolfStage, xpForLevel } from '../src/logic/progress.ts';
-import { splitCents, balances, parseEuro, formatEuro, fillLevel, DEFAULT_SPLIT, allocate, monthSummary, moneyXp, wishDue, newWaitUntil } from '../src/logic/money.ts';
+import { splitCents, balances, parseEuro, formatEuro, fillLevel, DEFAULT_SPLIT, allocate, monthSummary, moneyXp, wishDue, newWaitUntil, droppedWishes, isWishPraiseDay, wishPraise } from '../src/logic/money.ts';
 import type { AppState, Habit, MoneyEntry } from '../src/logic/types.ts';
 import { mergeState, hasContent } from '../src/logic/merge.ts';
 import { updateFirsts, pendingEvents, keptWolf, levelOf } from '../src/logic/trophies.ts';
@@ -282,7 +282,6 @@ ok('Hexenhaus: eine Geschichte je Besuchstag, Rat passt zur Lage, Besuche werden
   assert.deepEqual(m.visits, { [T]: 3, [addDays(T, -9)]: 1 });
 });
 
-console.log(n + ' Prüfungen bestanden');
 
 ok('Geld-Lektionen: alle zwei Tage eine neue, gelesene bleiben offen', () => {
   const list = lessonsFor('kind');
@@ -372,3 +371,23 @@ ok('Geschichte in Tagesteilen (0.27.0): halbe Kapitel, Bestandsschutz für früh
   assert.ok(storyRead(old)['s1-2'] !== undefined);
   assert.equal(storyOpen(old, '2026-12-04', day).next?.id, 's2-1');
 });
+
+ok('Wunschliste: verworfene Wünsche und Ylvas Lob (0.32.0)', () => {
+  const w = (id: string, cents: number, answer: 'buy' | 'goal' | 'no' | null, day: string) =>
+    ({ id, name: id, cents, addedAt: 0, waitUntil: day, answer, answeredAt: answer ? new Date(day + 'T12:00').getTime() : null, mt: 0 });
+  assert.equal(isWishPraiseDay('2026-12-20'), true); // Sonntag
+  assert.equal(isWishPraiseDay('2026-12-31'), true); // Monatsende (Donnerstag)
+  assert.equal(isWishPraiseDay('2026-12-16'), false);
+  assert.equal(wishPraise([], '2026-12-20'), null);
+  const list = [w('Pferd', 1299, 'no', '2026-12-01'), w('Ball', 500, 'buy', '2026-12-02'), w('Stifte', 450, 'no', '2026-12-18'), w('Buch', 800, null, '2026-12-25')];
+  assert.deepEqual(droppedWishes(list).map((x) => x.id), ['Stifte', 'Pferd']);
+  const p = wishPraise(list, '2026-12-20')!;
+  assert.equal(p.count, 2); assert.equal(p.cents, 1749);
+  assert.match(p.text, /2 Wünsche hast du nach einer Woche nicht mehr gebraucht – zusammen 17,49/);
+  assert.match(p.text, /Einer davon war diese Woche/);
+  assert.match(wishPraise([list[0]], '2026-12-20')!.text, /Einen Wunsch für 12,99 €/);
+  const st = { ...base(), habits: [h('a')], done: { '2026-12-19': ['a'] }, money: { ...base().money, wishes: list } } as AppState;
+  assert.equal(adviceFor(st, '2026-12-20').title, 'Gut gewartet!');
+  assert.notEqual(adviceFor(st, '2026-12-16').title, 'Gut gewartet!');
+});
+console.log(n + ' Prüfungen bestanden');
