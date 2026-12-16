@@ -85,6 +85,12 @@ export default function Money() {
   const dueWishes = m.wishes.filter((w) => wishDue(w, store.today));
   const waiting = m.wishes.filter((w) => !w.answer && !wishDue(w, store.today));
   const dropped = droppedWishes(m.wishes);
+  // Wunschliste ist Premium; kostenlos sieht man sie, beim Eintragen kommt der Hinweis (Wunsch der Nutzerin, 16.12.2026)
+  const premiumHint = async () => {
+    const text = 'Mit der Wunschliste schreibst du einen Wunsch mit Preis auf und wartest eine Woche. Dann fragt dich Habivale, ob er dir noch wichtig ist – und Ylva lobt dich für jeden Wunsch, den du nicht mehr brauchst.';
+    if (state.family?.role === 'child') return tell('Die Wunschliste gibt es mit Premium', text + ' Frag deine Eltern.');
+    if (await ask('Die Wunschliste gibt es mit Premium', text, 'Premium ansehen')) router.push('/einstellungen');
+  };
   const praise = wishPraise(m.wishes, store.today);
   const ms = monthSummary(m.entries, month);
   const editGoal = (g: SavingsGoal) => {
@@ -181,36 +187,36 @@ export default function Money() {
       ) : null}
       {m.goals.some((g) => g.boughtAt) ? <P dim>Erreicht: {m.goals.filter((g) => g.boughtAt).map((g) => g.name).join(', ')}</P> : null}
 
+      <Card>
+        <H2>Meine Wunschliste</H2>
+        {waiting.map((w) => (
+          <View key={w.id} style={s.entry}>
+            <Icon name="timer-sand" color={C.lavender} />
+            <Text style={[s.entryText, { flex: 1 }]}>{w.name} · {formatEuro(w.cents)}</Text>
+            <Text style={s.entryDate}>noch {wishDaysLeft(w, store.today)} {wishDaysLeft(w, store.today) === 1 ? 'Tag' : 'Tage'}</Text>
+          </View>
+        ))}
+        <P dim>{waiting.length ? 'Nach einer Woche fragt dich Habivale, ob dir der Wunsch noch wichtig ist.' : 'Du wünschst dir etwas? Schreib es mit Preis auf und warte eine Woche. Dann fragt dich Habivale, ob es dir noch wichtig ist.'}</P>
+        <Button title={premium ? 'Wunsch aufschreiben' : 'Wunsch aufschreiben · Premium'} kind="ghost" icon={premium ? 'plus' : 'lock-outline'} onPress={() => (premium ? open('wish') : premiumHint())} />
+      </Card>
+
+      {praise ? (
+        <Card style={{ borderColor: C.mint }}>
+          <H2>Verworfene Wünsche</H2>
+          <P>{praise.text}</P>
+          {dropped.slice(0, 10).map((w) => (
+            <View key={w.id} style={s.entry}>
+              <Icon name="check-circle-outline" color={C.mint} />
+              <Text style={[s.entryText, { flex: 1 }]}>{w.name}</Text>
+              <Text style={s.entryDate}>{formatEuro(w.cents)}</Text>
+            </View>
+          ))}
+          {dropped.length > 10 ? <P dim>… und {dropped.length - 10} weitere</P> : null}
+        </Card>
+      ) : null}
+
       {premium ? (
         <>
-          <Card>
-            <H2>Meine Wunschliste</H2>
-            {waiting.map((w) => (
-              <View key={w.id} style={s.entry}>
-                <Icon name="timer-sand" color={C.lavender} />
-                <Text style={[s.entryText, { flex: 1 }]}>{w.name} · {formatEuro(w.cents)}</Text>
-                <Text style={s.entryDate}>noch {wishDaysLeft(w, store.today)} {wishDaysLeft(w, store.today) === 1 ? 'Tag' : 'Tage'}</Text>
-              </View>
-            ))}
-            <P dim>{waiting.length ? 'Nach einer Woche fragt dich Habivale, ob dir der Wunsch noch wichtig ist.' : 'Du wünschst dir etwas? Schreib es mit Preis auf und warte eine Woche. Dann fragt dich Habivale, ob es dir noch wichtig ist.'}</P>
-            <Button title="Wunsch aufschreiben" kind="ghost" icon="plus" onPress={() => open('wish')} />
-          </Card>
-
-          {praise ? (
-            <Card style={{ borderColor: C.mint }}>
-              <H2>Verworfene Wünsche</H2>
-              <P>{praise.text}</P>
-              {dropped.slice(0, 10).map((w) => (
-                <View key={w.id} style={s.entry}>
-                  <Icon name="check-circle-outline" color={C.mint} />
-                  <Text style={[s.entryText, { flex: 1 }]}>{w.name}</Text>
-                  <Text style={s.entryDate}>{formatEuro(w.cents)}</Text>
-                </View>
-              ))}
-              {dropped.length > 10 ? <P dim>… und {dropped.length - 10} weitere</P> : null}
-            </Card>
-          ) : null}
-
           <Card>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <Pressable onPress={() => shiftMonth(-1)} accessibilityRole="button" accessibilityLabel="Monat davor" style={s.back}><Icon name="chevron-left" color={C.gold} /></Pressable>
@@ -338,13 +344,14 @@ export default function Money() {
             {amount && !cents ? <P style={{ color: '#F2A7A0' }}>Bitte einen Betrag wie 2,50 eingeben.</P> : null}
             {mode === 'wish' ? <P dim>In einer Woche fragt dich Habivale, ob dir der Wunsch noch wichtig ist.</P> : null}
             <Button title={mode === 'goal' ? 'Ziel speichern' : mode === 'wish' ? 'Auf die Wunschliste' : 'Eintragen'} onPress={submit} disabled={!cents} />
-            {mode === 'spend' && premium ? (
+            {mode === 'spend' ? (
               <Button
-                title="Lieber eine Woche warten"
+                title={premium ? 'Lieber eine Woche warten' : 'Lieber eine Woche warten · Premium'}
                 kind="ghost"
-                icon="timer-sand"
-                disabled={!cents}
+                icon={premium ? 'timer-sand' : 'lock-outline'}
+                disabled={premium && !cents}
                 onPress={() => {
+                  if (!premium) return premiumHint();
                   store.addWish(note.trim() || 'Mein Wunsch', cents!);
                   close();
                   tell('Auf der Wunschliste', 'In einer Woche fragt dich Habivale, ob dir der Wunsch noch wichtig ist.');
